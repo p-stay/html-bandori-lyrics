@@ -74,6 +74,8 @@ summary{cursor:pointer;font-weight:500}
 .acts{display:flex;gap:4px;align-items:flex-start}
 .r .tc{padding:2px 8px;font-size:.8rem;color:var(--dim)}
 .r .tc:hover{color:#ff8a8a;border-color:#ff8a8a}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+textarea.et{min-height:0;resize:none;overflow:hidden;line-height:1.5;padding:4px 8px;font-size:.95rem;font-weight:500}
 </style>
 </head>
 <body>
@@ -118,9 +120,9 @@ summary{cursor:pointer;font-weight:500}
   </section>
 
   <section class="edit">
-    <textarea id="raw" placeholder="가사를 붙여넣기. 같이 보여줄 줄(원문·발음·번역)은 붙여 쓰고, 다음 가사와는 빈 줄로 구분"></textarea>
-    <div class="row">
-      <button id="apply">줄 나누기 적용</button>
+    <details id="bulk"><summary>가사 한꺼번에 붙여넣기 (처음 입력할 때)</summary><div style="margin-top:8px"><textarea id="raw" placeholder="가사를 붙여넣기. 같이 보여줄 줄(원문·발음·번역)은 붙여 쓰고, 다음 가사와는 빈 줄로 구분"></textarea></div></details>
+    <div class="row bar">
+      <button id="apply">붙여넣은 가사 적용</button>
       <button id="stamp" class="primary">지금 찍기 (Space)</button>
       <button id="undo">되돌리기</button>
       <button id="clrAll">시간 전부 지우기</button>
@@ -128,7 +130,7 @@ summary{cursor:pointer;font-weight:500}
       <button id="p1">+0.1초</button>
       <button id="save" class="primary">저장</button>
     </div>
-    <p class="hint">원문·발음·번역은 줄바꿈으로 붙여 쓰면 한 묶음으로 나오고, 한 줄 안에서 부르는 사람이 바뀌는 곳에는 | 를 넣으면 파트별로 색을 고를 수 있어요(세 줄 모두 같은 개수로). 빈 줄이 묶음의 끝이에요. 재생하다가 묶음이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
+    <p class="hint">가사는 아래 목록의 글상자에서 바로 고칠 수 있고, 시간·캐릭터 지정은 그대로 유지돼요. 원문·발음·번역은 줄바꿈으로 붙여 쓰면 한 묶음으로 나오고, 한 줄 안에서 부르는 사람이 바뀌는 곳에는 | 를 넣으면 파트별로 색을 고를 수 있어요(세 줄 모두 같은 개수로). 빈 줄이 묶음의 끝이에요. 재생하다가 묶음이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
     <div id="rows"></div>
   </section>
 </main>
@@ -202,6 +204,7 @@ function renderLyrics(){
 function render(){
   $('title').textContent=cur?cur.title:'곡을 불러오세요';
   $('raw').value=(cur?cur.lines:[]).map(l=>l.text).join('\n\n');
+  $('bulk').open=!(cur&&cur.lines.length);
   renderLyrics();renderRows();
 }
 const partsOf=line=>line.split('|').map(x=>x.trim()).filter(Boolean);
@@ -220,16 +223,19 @@ function chipRow(l,i,k){
   const all=`<button class="chip${on.includes('__all')?' on':''}" data-i="${i}" data-k="${k}" data-id="__all" style="--c:#111;--fg:#fff">전체</button>`;
   return all+chars.map(c=>`<button class="chip${on.includes(c.id)?' on':''}" data-i="${i}" data-k="${k}" data-id="${c.id}" style="--c:${okHex(c.color)};--fg:${fgOn(c.color)}">${esc(c.name||'이름없음')}</button>`).join('');
 }
+function chipsFor(l,i){
+  const n=nParts(l.text);
+  let ch=`<div class="chips">${n>1?'<span class="lab">묶음 기본</span>':''}${chipRow(l,i,-1)}</div>`;
+  if(n>1){const f=partsOf(l.text.split('\n')[0]);for(let k=0;k<n;k++)ch+=`<div class="chips"><span class="lab">파트${k+1} “${esc((f[k]||'').slice(0,10))}”</span>${chipRow(l,i,k)}</div>`}
+  return ch;
+}
+function fit(t){if(!t.scrollHeight)return;t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+function fitAll(){$('rows').querySelectorAll('.et').forEach(fit)}
 function renderRows(){
   const L=cur?cur.lines:[];
   next=Math.max(0,L.findIndex(l=>l.t==null));if(L.every(l=>l.t!=null))next=L.length;
-  $('rows').innerHTML=L.map((l,i)=>{
-    const n=nParts(l.text);let ch='';
-    {
-      ch=`<div class="chips">${n>1?'<span class="lab">묶음 기본</span>':''}${chipRow(l,i,-1)}</div>`;
-      if(n>1){const f=partsOf(l.text.split('\n')[0]);for(let k=0;k<n;k++)ch+=`<div class="chips"><span class="lab">파트${k+1} “${esc((f[k]||'').slice(0,10))}”</span>${chipRow(l,i,k)}</div>`}
-    }
-    return `<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div>${blk(l.text)}${ch}</div><div class="acts">${l.t!=null?`<button class="tc" data-clr="${i}" aria-label="시간 지우기" title="시간만 지우기">시간 ✕</button>`:''}<button class="x" data-del="${i}" aria-label="이 묶음 삭제" title="이 묶음 삭제">🗑</button></div></div>`}).join('');
+  $('rows').innerHTML=L.map((l,i)=>`<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}" data-n="${nParts(l.text)}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div><textarea class="et" data-i="${i}" rows="${Math.max(1,l.text.split('\n').length)}" aria-label="가사 수정">${esc(l.text)}</textarea><div class="cw">${chipsFor(l,i)}</div></div><div class="acts">${l.t!=null?`<button class="tc" data-clr="${i}" aria-label="시간 지우기" title="시간만 지우기">시간 ✕</button>`:''}<button class="x" data-del="${i}" aria-label="이 묶음 삭제" title="이 묶음 삭제">🗑</button></div></div>`).join('');
+  fitAll();
 }
 function renderChars(){
   $('cList').innerHTML=chars.map((c,i)=>`<div class="cr"><input type="color" value="${okHex(c.color)}" data-i="${i}" data-k="color" aria-label="${esc(c.name)} 색"><input type="text" value="${esc(c.name)}" data-i="${i}" data-k="name" aria-label="이름"><button data-del="${i}" aria-label="캐릭터 삭제">✕</button></div>`).join('')||'<p class="hint">아직 없어요. 이름과 색을 정해 추가하세요.</p>';
@@ -255,7 +261,13 @@ $('undo').onclick=()=>{if(!cur)return;const i=Math.min(next,cur.lines.length)-1;
 function nudge(d){if(cur&&sel>=0&&cur.lines[sel].t!=null){cur.lines[sel].t=Math.max(0,Math.round((cur.lines[sel].t+d)*10)/10);renderRows()}}
 $('clrAll').onclick=()=>{if(cur&&cur.lines.some(l=>l.t!=null)&&confirm('찍어둔 시간을 전부 지울까요? (가사와 캐릭터 지정은 유지돼요)')){cur.lines.forEach(l=>l.t=null);sel=-1;renderRows()}};
 $('m1').onclick=()=>nudge(-.1);$('p1').onclick=()=>nudge(.1);
-$('rows').onclick=e=>{const tc=e.target.closest('.tc');if(tc){cur.lines[+tc.dataset.clr].t=null;sel=+tc.dataset.clr;renderRows();return}
+$('rows').addEventListener('input',e=>{const t=e.target.closest('.et');if(!t)return;cur.lines[+t.dataset.i].text=t.value;fit(t);$('raw').value=cur.lines.map(x=>x.text).join('\n\n');renderLyrics()});
+$('rows').addEventListener('change',e=>{const t=e.target.closest('.et');if(!t)return;const i=+t.dataset.i,l=cur.lines[i];
+  l.text=l.text.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');t.value=l.text;fit(t);
+  const row=t.closest('.r'),n=nParts(l.text);if(+row.dataset.n!==n){row.dataset.n=n;row.querySelector('.cw').innerHTML=chipsFor(l,i)}
+  $('raw').value=cur.lines.map(x=>x.text).join('\n\n');renderLyrics()});
+$('rows').onclick=e=>{if(e.target.closest('.et'))return;
+  const tc=e.target.closest('.tc');if(tc){cur.lines[+tc.dataset.clr].t=null;sel=+tc.dataset.clr;renderRows();return}
   const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i],pk=+ch.dataset.k;let arr;if(pk<0){l.c=l.c||[];arr=l.c}else{l.seg=l.seg||[];while(l.seg.length<=pk)l.seg.push([]);l.seg[pk]=l.seg[pk]||[];arr=l.seg[pk]}const id=ch.dataset.id,k=arr.indexOf(id);if(k>=0)arr.splice(k,1);else{if(id==='__all')arr.length=0;else{const a=arr.indexOf('__all');if(a>=0)arr.splice(a,1)}arr.push(id)}renderLyrics();renderRows();return}
   const d=e.target.closest('.x');if(d){cur.lines.splice(+d.dataset.del,1);sel=-1;render();return}
   const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
@@ -297,7 +309,7 @@ $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createOb
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.songs){Object.assign(db,j.songs);(j.chars||[]).forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)})}else Object.assign(db,j);persist();persistChars();refreshLib();renderChars();renderRows();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
 
-function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1}
+function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1;else fitAll()}
 $('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
 
 // 직접 스크롤하면 잠시 자동 따라가기를 멈춤
