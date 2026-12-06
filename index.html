@@ -26,8 +26,8 @@ aside{padding:16px;border-right:1px solid var(--line);overflow:auto;display:flex
 #status{color:var(--dim);font-size:.85rem;min-height:1.2em}
 .tabs{display:flex;gap:6px}
 .tabs button[aria-pressed=true]{background:var(--hi);color:#fff;border-color:var(--hi);font-weight:800}
-section.view{position:relative;overflow:hidden;min-height:0}
-#lyrics{position:absolute;left:0;right:0;top:0;padding:0 8%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+section.view{position:relative;overflow-y:auto;overflow-x:hidden;min-height:0}
+#lyrics{position:relative;padding:38vh 8%}
 .ln{font-size:clamp(1.4rem,3.2vw,2.4rem);font-weight:800;line-height:1.35;padding:.35em 0;width:fit-content;max-width:100%;color:var(--c,#7a8099);opacity:.3;transition:opacity .3s,transform .3s;transform-origin:left center;cursor:pointer}
 .ln.g{background-image:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .ln.on{opacity:1;transform:scale(1.04)}
@@ -286,6 +286,9 @@ $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text
 function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1}
 $('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
 
+// 직접 스크롤하면 잠시 자동 따라가기를 멈춤
+let userScrollUntil=0;
+['wheel','touchmove'].forEach(ev=>$('viewSec').addEventListener(ev,()=>{userScrollUntil=Date.now()+4000},{passive:true}));
 // 재생 위치에 맞춰 스크롤
 setInterval(()=>{
   if(!cur||!ready||!cur.lines.length||document.body.classList.contains('editing'))return;
@@ -294,9 +297,10 @@ setInterval(()=>{
   if(idx===activeIdx)return;activeIdx=idx;
   const els=$('lyrics').children;
   [...els].forEach((el,i)=>{el.classList.toggle('on',i===idx);el.classList.toggle('past',i<idx)});
+  if(Date.now()<userScrollUntil)return;
   const box=$('viewSec').clientHeight;const el=els[Math.max(idx,0)];
   const y=el.offsetTop+el.offsetHeight/2-box*0.38;
-  $('lyrics').style.transform=`translateY(${-Math.max(y,0)}px)`;
+  $('viewSec').scrollTo({top:Math.max(y,0),behavior:'smooth'});
 },100);
 
 loadDb();renderChars();refreshLib();render();
