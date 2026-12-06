@@ -105,7 +105,7 @@ summary{cursor:pointer;font-weight:500}
       <div id="cList"></div>
     </details>
     <div class="row">
-      <button id="export">백업 내보내기</button>
+      <button id="export" title="공유용 songs.json 만들기">songs.json 내보내기</button>
       <button id="import">불러오기</button>
       <button id="del">이 곡 삭제</button>
       <input type="file" id="file" accept=".json" hidden>
@@ -142,11 +142,22 @@ let db={};let player=null,ready=false,cur=null; // cur={id,title,lines:[{t,text}
 let next=0,sel=-1,activeIdx=-1;
 
 const CKEY='lyricsync:chars:v1';let chars=[];
+let shared={},sharedChars=[];
+const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
+async function loadShared(){
+  try{
+    const r=await fetch('songs.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const j=await r.json(),sg=j.songs||j;
+    Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))shared[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],text:String(l.text||'')}))}});
+    sharedChars=(j.chars||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
+  }catch(e){}
+  refreshLib();if(cur)render();
+}
 function loadDb(){try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){db={}}try{chars=JSON.parse(localStorage.getItem(CKEY)||'[]')}catch(e){chars=[]}}
 function persistChars(){try{localStorage.setItem(CKEY,JSON.stringify(chars))}catch(e){setStatus('캐릭터 저장 실패')}}
 const okHex=h=>/^#[0-9a-f]{6}$/i.test(h)?h:'#888888';
 const fgOn=h=>{const n=parseInt(okHex(h).slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))>160?'#1c2033':'#fff'};
-const cOf=l=>(l.c||[]).map(id=>chars.find(x=>x.id===id)).filter(Boolean);
+const cOf=l=>(l.c||[]).map(id=>allChars().find(x=>x.id===id)).filter(Boolean);
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){setStatus('저장 실패: 브라우저 저장소를 쓸 수 없어요');return false}}
 function setStatus(m){$('status').textContent=m;$('introMsg').textContent=m}
 function showIntro(){$('intro').classList.remove('hide');$('url').value='';$('url').focus()}
@@ -168,19 +179,19 @@ async function fetchTitle(id){
 async function openUrl(u){
   const id=vid(u);if(!id){setStatus('유튜브 링크를 확인해주세요');return}
   hideIntro();
-  if(db[id]){return openSong(id)}
+  if(db[id]||shared[id]){return openSong(id)}
   setStatus('제목 확인 중…');
   const title=await fetchTitle(id);
   // 제목으로 미리 저장한 곡 찾기
   const n=norm(title);
-  if(n){for(const k in db){const m=norm(db[k].title);if(m&&(n.includes(m)||m.includes(n))){
-    if(confirm('저장된 “'+db[k].title+'” 가사와 같은 곡인가요?\n(확인 → 이 가사를 이 영상에 연결)')){
-      db[id]={title:title||db[k].title,lines:JSON.parse(JSON.stringify(db[k].lines))};persist();refreshLib();return openSong(id)}}}}
+  if(n){const pool2={...shared,...db};for(const k in pool2){const m=norm(pool2[k].title);if(m&&(n.includes(m)||m.includes(n))){
+    if(confirm('저장된 “'+pool2[k].title+'” 가사와 같은 곡인가요?\n(확인 → 이 가사를 이 영상에 연결)')){
+      db[id]={title:title||pool2[k].title,lines:JSON.parse(JSON.stringify(pool2[k].lines))};persist();refreshLib();return openSong(id)}}}}
   cur={id,title:title||'(제목 없음)',lines:[]};
   render();play(id);setStatus('저장된 가사가 없어요. 편집·싱크에서 만들어주세요.');
 }
 function play(id){if(ready)player.cueVideoById(id);else setStatus('플레이어 로딩 중… 영상이 안 뜨면 https 주소로 접속했는지, 광고차단을 껐는지 확인해주세요')}
-function openSong(id){hideIntro();cur={id,title:db[id].title,lines:db[id].lines};$('lib').value=id;play(id);render();setStatus('')}
+function openSong(id){const src=db[id]||shared[id];if(!src)return;hideIntro();cur={id,title:src.title,lines:db[id]?src.lines:JSON.parse(JSON.stringify(src.lines))};$('lib').value=id;play(id);render();setStatus('')}
 
 function renderLyrics(){
   const L=cur?cur.lines:[];
@@ -198,7 +209,7 @@ const rawParts=line=>line.split('|').filter(x=>x.trim()!=='');
 const nParts=t=>Math.max(1,...t.split('\n').map(x=>partsOf(x).length));
 const idsFor=(l,k)=>{const s=l.seg&&l.seg[k];return s&&s.length?s:(l.c||[])};
 function colorOf(ids){
-  if(ids.includes('__all'))return{cls:'',st:'--c:#000'};const cs=ids.map(id=>chars.find(x=>x.id===id)).filter(Boolean);
+  if(ids.includes('__all'))return{cls:'',st:'--c:#000'};const cs=ids.map(id=>allChars().find(x=>x.id===id)).filter(Boolean);
   if(!cs.length)return{cls:'',st:''};
   if(cs.length===1)return{cls:'',st:`--c:${okHex(cs[0].color)}`};
   return{cls:' g',st:`--g:linear-gradient(90deg,${cs.map(x=>okHex(x.color)).join(',')})`}}
@@ -264,9 +275,12 @@ $('save').onclick=()=>{
 };
 $('del').onclick=()=>{if(cur&&db[cur.id]&&confirm('이 곡의 저장된 가사를 삭제할까요?')){delete db[cur.id];persist();refreshLib();cur.lines=[];render();setStatus('삭제했어요')}};
 function refreshLib(){
-  $('lib').innerHTML='<option value="">저장된 곡</option>'+Object.keys(db).map(k=>`<option value="${k}">${esc(db[k].title)}</option>`).join('');
-  if(cur)$('lib').value=db[cur.id]?cur.id:'';
-  $('introList').innerHTML=Object.keys(db).map(k=>`<button data-id="${k}">${esc(db[k].title)}</button>`).join('');
+  const lo=Object.keys(db),sh=Object.keys(shared).filter(k=>!db[k]);
+  const opt=(k,o)=>`<option value="${esc(k)}">${esc(o[k].title||k)}</option>`;
+  $('lib').innerHTML='<option value="">저장된 곡</option>'+(sh.length?`<optgroup label="공유된 곡">${sh.map(k=>opt(k,shared)).join('')}</optgroup>`:'')+(lo.length?`<optgroup label="내 곡">${lo.map(k=>opt(k,db)).join('')}</optgroup>`:'');
+  if(cur)$('lib').value=(db[cur.id]||shared[cur.id])?cur.id:'';
+  const btn=(k,o)=>`<button data-id="${esc(k)}">${esc(o[k].title||k)}</button>`;
+  $('introList').innerHTML=(sh.length?`<p class="hint">공유된 곡</p>${sh.map(k=>btn(k,shared)).join('')}`:'')+(lo.length?`<p class="hint">내 곡 (이 브라우저에만 저장)</p>${lo.map(k=>btn(k,db)).join('')}`:'');
 }
 $('introList').onclick=e=>{const b=e.target.closest('button');if(b)openSong(b.dataset.id)};
 $('change').onclick=showIntro;
@@ -279,7 +293,7 @@ $('load').onclick=()=>openUrl($('url').value);
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')openUrl($('url').value)});
 $('url').addEventListener('paste',()=>setTimeout(()=>openUrl($('url').value),50));
 
-$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({songs:db,chars},null,1)],{type:'application/json'}));a.download='lyricsync-backup.json';a.click()};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({songs:{...shared,...db},chars:allChars()},null,1)],{type:'application/json'}));a.download='songs.json';a.click()};
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.songs){Object.assign(db,j.songs);(j.chars||[]).forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)})}else Object.assign(db,j);persist();persistChars();refreshLib();renderChars();renderRows();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
 
@@ -303,7 +317,7 @@ setInterval(()=>{
   $('viewSec').scrollTo({top:Math.max(y,0),behavior:'smooth'});
 },100);
 
-loadDb();renderChars();refreshLib();render();
+loadDb();renderChars();refreshLib();render();loadShared();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)hideIntro()});
 </script>
 </body>
