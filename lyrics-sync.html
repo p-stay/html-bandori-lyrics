@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가사 싱크</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#151336;--panel:#1e1b4a;--line:#35307a;--dim:#6f6ab0;--text:#e9e7ff;--hi:#ffe45e;--ok:#5be3b0}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+input,textarea,select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+input{flex:1;min-width:220px}
+button{cursor:pointer}
+button:hover{border-color:var(--hi)}
+button.primary{background:var(--hi);color:#151336;border-color:var(--hi);font-weight:800}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:minmax(300px,420px) 1fr;min-height:0}
+aside{padding:16px;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;gap:12px}
+#playerBox{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+#playerBox iframe{width:100%;height:100%}
+#title{font-weight:800;font-size:1.05rem;margin:0}
+#status{color:var(--dim);font-size:.85rem;min-height:1.2em}
+.tabs{display:flex;gap:6px}
+.tabs button[aria-pressed=true]{background:var(--hi);color:#151336;border-color:var(--hi);font-weight:800}
+section.view{position:relative;overflow:hidden;min-height:0}
+#lyrics{position:absolute;left:0;right:0;top:0;padding:0 8%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.ln{font-size:clamp(1.4rem,3.2vw,2.4rem);font-weight:800;line-height:1.35;padding:.35em 0;color:var(--dim);opacity:.55;transition:color .3s,opacity .3s,transform .3s;transform-origin:left center;cursor:pointer}
+.ln.past{opacity:.4}
+.ln.on{color:var(--hi);opacity:1;transform:scale(1.04)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);text-align:center;padding:24px}
+section.edit{overflow:auto;padding:16px;display:none;flex-direction:column;gap:12px}
+body.editing section.edit{display:flex}
+body.editing section.view{display:none}
+textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--dim);font-size:.85rem;margin:0}
+#rows{display:flex;flex-direction:column;gap:4px}
+.r{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:6px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer;align-items:center}
+.r.sel{border-color:var(--hi);background:var(--panel)}
+.r.next{border-color:var(--ok)}
+.r .t{font-variant-numeric:tabular-nums;color:var(--dim)}
+.r .t.set{color:var(--ok)}
+#stamp{font-size:1.1rem;padding:12px 20px}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <input id="url" placeholder="유튜브 링크 붙여넣기" aria-label="유튜브 링크">
+  <button class="primary" id="load">불러오기</button>
+  <select id="lib" aria-label="저장된 곡"><option value="">저장된 곡</option></select>
+</header>
+<main>
+  <aside>
+    <div id="playerBox"><div id="yt"></div></div>
+    <p id="title">곡을 불러오세요</p>
+    <div id="status"></div>
+    <div class="tabs">
+      <button id="tabView" aria-pressed="true">가사 보기</button>
+      <button id="tabEdit" aria-pressed="false">편집·싱크</button>
+    </div>
+    <div class="row">
+      <button id="export">백업 내보내기</button>
+      <button id="import">불러오기</button>
+      <button id="del">이 곡 삭제</button>
+      <input type="file" id="file" accept=".json" hidden>
+    </div>
+  </aside>
+
+  <section class="view" id="viewSec">
+    <div class="empty" id="empty">저장된 가사가 없어요.<br>‘편집·싱크’에서 가사를 붙여넣고 타이밍을 찍어주세요.</div>
+    <div id="lyrics"></div>
+  </section>
+
+  <section class="edit">
+    <textarea id="raw" placeholder="가사를 한 줄씩 붙여넣기 (직접 가진 가사)"></textarea>
+    <div class="row">
+      <button id="apply">줄 나누기 적용</button>
+      <button id="stamp" class="primary">지금 찍기 (Space)</button>
+      <button id="undo">되돌리기</button>
+      <button id="m1">−0.1초</button>
+      <button id="p1">+0.1초</button>
+      <button id="save" class="primary">저장</button>
+    </div>
+    <p class="hint">재생하다가 해당 줄이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
+    <div id="rows"></div>
+  </section>
+</main>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='lyricsync:v1';
+let db={};let player=null,ready=false,cur=null; // cur={id,title,lines:[{t,text}]}
+let next=0,sel=-1,activeIdx=-1;
+
+function load(){try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){db={}}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){status('저장 실패: 브라우저 저장소를 쓸 수 없어요');return false}}
+function status(m){$('status').textContent=m}
+function vid(u){const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u.trim())?u.trim():null}
+function fmt(t){if(t==null)return '--:--.-';const m=Math.floor(t/60),s=t-m*60;return String(m).padStart(2,'0')+':'+s.toFixed(1).padStart(4,'0')}
+const norm=s=>s.toLowerCase().replace(/\(.*?\)|\[.*?\]|official|mv|m\/v|audio|lyrics?|가사|뮤직비디오|[^\p{L}\p{N}]/gu,'');
+
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},events:{onReady:()=>{ready=true;if(cur)player.cueVideoById(cur.id)}}});
+}
+window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
+
+async function fetchTitle(id){
+  try{const r=await fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));const j=await r.json();return j.title||''}catch(e){return ''}
+}
+
+async function openUrl(u){
+  const id=vid(u);if(!id){status('유튜브 링크를 확인해주세요');return}
+  if(db[id]){return openSong(id)}
+  status('제목 확인 중…');
+  const title=await fetchTitle(id);
+  // 제목으로 미리 저장한 곡 찾기
+  const n=norm(title);
+  if(n){for(const k in db){const m=norm(db[k].title);if(m&&(n.includes(m)||m.includes(n))){
+    if(confirm('저장된 “'+db[k].title+'” 가사와 같은 곡인가요?\n(확인 → 이 가사를 이 영상에 연결)')){
+      db[id]={title:title||db[k].title,lines:JSON.parse(JSON.stringify(db[k].lines))};persist();refreshLib();return openSong(id)}}}}
+  cur={id,title:title||'(제목 없음)',lines:[]};
+  render();play(id);status('저장된 가사가 없어요. 편집·싱크에서 만들어주세요.');
+}
+function play(id){if(ready)player.cueVideoById(id)}
+function openSong(id){cur={id,title:db[id].title,lines:db[id].lines};$('lib').value=id;play(id);render();status('')}
+
+function render(){
+  $('title').textContent=cur?cur.title:'곡을 불러오세요';
+  const L=cur?cur.lines:[];
+  $('empty').style.display=L.length?'none':'grid';
+  $('lyrics').innerHTML=L.map((l,i)=>`<div class="ln" data-i="${i}">${esc(l.text)||'♪'}</div>`).join('');
+  $('raw').value=L.map(l=>l.text).join('\n');
+  renderRows();activeIdx=-1;
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function renderRows(){
+  const L=cur?cur.lines:[];
+  next=Math.max(0,L.findIndex(l=>l.t==null));if(L.every(l=>l.t!=null))next=L.length;
+  $('rows').innerHTML=L.map((l,i)=>`<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><span>${esc(l.text)||'♪'}</span></div>`).join('');
+}
+
+// 가사 줄 나누기 (이미 찍은 시간은 같은 줄이면 유지)
+$('apply').onclick=()=>{
+  if(!cur)return status('먼저 곡을 불러오세요');
+  const old=cur.lines;
+  cur.lines=$('raw').value.split('\n').map(s=>s.trim()).filter((s,i,a)=>s||(i>0&&i<a.length-1)).map((text,i)=>({t:old[i]&&old[i].text===text?old[i].t:null,text}));
+  sel=-1;render();
+};
+function nowT(){return player&&ready?player.getCurrentTime():0}
+function stamp(){
+  if(!cur||!cur.lines.length||next>=cur.lines.length)return;
+  cur.lines[next].t=Math.max(0,Math.round(nowT()*10)/10);sel=next;renderRows();
+  $('rows').querySelector('.r.next')?.scrollIntoView({block:'center',behavior:'smooth'});
+}
+$('stamp').onclick=stamp;
+$('undo').onclick=()=>{if(!cur)return;const i=Math.min(next,cur.lines.length)-1;if(i>=0){cur.lines[i].t=null;sel=i;renderRows()}};
+function nudge(d){if(cur&&sel>=0&&cur.lines[sel].t!=null){cur.lines[sel].t=Math.max(0,Math.round((cur.lines[sel].t+d)*10)/10);renderRows()}}
+$('m1').onclick=()=>nudge(-.1);$('p1').onclick=()=>nudge(.1);
+$('rows').onclick=e=>{const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
+$('lyrics').onclick=e=>{const r=e.target.closest('.ln');if(!r||!ready)return;const t=cur.lines[+r.dataset.i].t;if(t!=null)player.seekTo(t,true)};
+document.addEventListener('keydown',e=>{
+  if(!document.body.classList.contains('editing')||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();stamp()}
+  if(e.code==='ArrowLeft'){e.preventDefault();nudge(-.1)}
+  if(e.code==='ArrowRight'){e.preventDefault();nudge(.1)}
+});
+
+$('save').onclick=()=>{
+  if(!cur)return status('먼저 곡을 불러오세요');
+  if(!cur.lines.length)return status('가사를 먼저 입력해주세요');
+  db[cur.id]={title:cur.title,lines:cur.lines};
+  if(persist()){refreshLib();$('lib').value=cur.id;status('저장했어요')}
+};
+$('del').onclick=()=>{if(cur&&db[cur.id]&&confirm('이 곡의 저장된 가사를 삭제할까요?')){delete db[cur.id];persist();refreshLib();cur.lines=[];render();status('삭제했어요')}};
+function refreshLib(){
+  $('lib').innerHTML='<option value="">저장된 곡</option>'+Object.keys(db).map(k=>`<option value="${k}">${esc(db[k].title)}</option>`).join('');
+  if(cur)$('lib').value=db[cur.id]?cur.id:'';
+}
+$('lib').onchange=e=>e.target.value&&openSong(e.target.value);
+$('load').onclick=()=>openUrl($('url').value);
+$('url').onkeydown=e=>e.key==='Enter'&&openUrl($('url').value);
+
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='lyricsync-backup.json';a.click()};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());Object.assign(db,j);persist();refreshLib();status('백업을 불러왔어요')}catch(err){status('파일을 읽을 수 없어요')}e.target.value=''};
+
+function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1}
+$('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
+
+// 재생 위치에 맞춰 스크롤
+setInterval(()=>{
+  if(!cur||!ready||!cur.lines.length||document.body.classList.contains('editing'))return;
+  const t=nowT()+0.15;let idx=-1;
+  cur.lines.forEach((l,i)=>{if(l.t!=null&&l.t<=t)idx=i});
+  if(idx===activeIdx)return;activeIdx=idx;
+  const els=$('lyrics').children;
+  [...els].forEach((el,i)=>{el.classList.toggle('on',i===idx);el.classList.toggle('past',i<idx)});
+  const box=$('viewSec').clientHeight;const el=els[Math.max(idx,0)];
+  const y=el.offsetTop+el.offsetHeight/2-box*0.38;
+  $('lyrics').style.transform=`translateY(${-Math.max(y,0)}px)`;
+},100);
+
+load();refreshLib();render();
+</script>
+</body>
+</html>
