@@ -76,6 +76,7 @@ summary{cursor:pointer;font-weight:500}
 .r .tc:hover{color:#ff8a8a;border-color:#ff8a8a}
 .bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 textarea.et{min-height:0;resize:none;overflow:hidden;line-height:1.5;padding:4px 8px;font-size:.95rem;font-weight:500}
+body.vo .tabs,body.vo #charBox,body.vo #fileRow,body.vo section.edit{display:none!important}
 </style>
 </head>
 <body>
@@ -106,7 +107,7 @@ textarea.et{min-height:0;resize:none;overflow:hidden;line-height:1.5;padding:4px
       <div class="cr"><input type="text" id="cName" placeholder="캐릭터 이름" aria-label="캐릭터 이름"><input type="color" id="cColor" value="#e8475f" aria-label="퍼스널컬러"><button id="cAdd" class="primary">추가</button></div>
       <div id="cList"></div>
     </details>
-    <div class="row">
+    <div class="row" id="fileRow">
       <button id="exportOne" title="지금 열린 곡 하나만 파일로 저장">이 곡만 내보내기</button>
       <button id="export" title="모든 곡을 합쳐 공유용 songs.json 만들기">전체 songs.json 내보내기</button>
       <button id="import">불러오기</button>
@@ -187,11 +188,11 @@ async function openUrl(u){
   const title=await fetchTitle(id);
   // 제목으로 미리 저장한 곡 찾기
   const n=norm(title);
-  if(n){const pool2={...shared,...db};for(const k in pool2){const m=norm(pool2[k].title);if(m&&(n.includes(m)||m.includes(n))){
+  if(n&&!viewOnly){const pool2={...shared,...db};for(const k in pool2){const m=norm(pool2[k].title);if(m&&(n.includes(m)||m.includes(n))){
     if(confirm('저장된 “'+pool2[k].title+'” 가사와 같은 곡인가요?\n(확인 → 이 가사를 이 영상에 연결)')){
       db[id]={title:title||pool2[k].title,lines:JSON.parse(JSON.stringify(pool2[k].lines))};persist();refreshLib();return openSong(id)}}}}
   cur={id,title:title||'(제목 없음)',lines:[]};
-  render();play(id);setStatus('저장된 가사가 없어요. 편집·싱크에서 만들어주세요.');
+  render();play(id);setStatus(viewOnly?'이 곡은 등록된 가사가 없어요':'저장된 가사가 없어요. 편집·싱크에서 만들어주세요.');
 }
 function play(id){if(ready)player.cueVideoById(id);else setStatus('플레이어 로딩 중… 영상이 안 뜨면 https 주소로 접속했는지, 광고차단을 껐는지 확인해주세요')}
 function openSong(id){const src=db[id]||shared[id];if(!src)return;hideIntro();cur={id,title:src.title,lines:db[id]?src.lines:JSON.parse(JSON.stringify(src.lines))};$('lib').value=id;play(id);render();setStatus('')}
@@ -341,6 +342,17 @@ setInterval(()=>{
   $('viewSec').scrollTo({top:Math.max(y,0),behavior:'smooth'});
 },100);
 
+// 모바일/좁은 화면/터치 기기는 가사 보기 전용 (주소 뒤에 ?edit 를 붙이면 편집 가능)
+const mqVO=window.matchMedia('(max-width:700px), (hover:none) and (pointer:coarse)');
+let viewOnly=false;
+function applyVO(){
+  viewOnly=mqVO.matches&&!/[?&]edit/.test(location.search);
+  document.body.classList.toggle('vo',viewOnly);
+  if(viewOnly)tab(false);
+  $('empty').innerHTML=viewOnly?'이 곡은 등록된 가사가 없어요.':'저장된 가사가 없어요.<br>‘편집·싱크’에서 가사를 붙여넣고 타이밍을 찍어주세요.';
+}
+mqVO.addEventListener?mqVO.addEventListener('change',applyVO):mqVO.addListener(applyVO);
+applyVO();
 loadDb();renderChars();refreshLib();render();loadShared();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)hideIntro()});
 </script>
