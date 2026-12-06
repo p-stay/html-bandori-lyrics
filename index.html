@@ -67,6 +67,10 @@ details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;backgro
 summary{cursor:pointer;font-weight:500}
 .cr{display:flex;gap:6px;align-items:center;margin-top:8px}
 .cr input[type=text]{flex:1}
+.p{color:var(--c,#2a2f45)}
+.p.g{background-image:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sep{color:var(--dim);font-weight:400}
+.lab{font-size:.75rem;color:var(--dim);align-self:center;margin-right:2px}
 </style>
 </head>
 <body>
@@ -120,7 +124,7 @@ summary{cursor:pointer;font-weight:500}
       <button id="p1">+0.1초</button>
       <button id="save" class="primary">저장</button>
     </div>
-    <p class="hint">원문·발음·번역은 줄바꿈으로 붙여 쓰면 한 묶음으로 나오고, 빈 줄이 묶음의 끝이에요. 재생하다가 묶음이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
+    <p class="hint">원문·발음·번역은 줄바꿈으로 붙여 쓰면 한 묶음으로 나오고, 한 줄 안에서 부르는 사람이 바뀌는 곳에는 | 를 넣으면 파트별로 색을 고를 수 있어요(세 줄 모두 같은 개수로). 빈 줄이 묶음의 끝이에요. 재생하다가 묶음이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
     <div id="rows"></div>
   </section>
 </main>
@@ -177,10 +181,7 @@ function openSong(id){hideIntro();cur={id,title:db[id].title,lines:db[id].lines}
 function renderLyrics(){
   const L=cur?cur.lines:[];
   $('empty').style.display=L.length?'none':'grid';
-  $('lyrics').innerHTML=L.map((l,i)=>{
-    const cs=cOf(l),g=cs.length>1;
-    const st=cs.length===1?`--c:${okHex(cs[0].color)}`:g?`--g:linear-gradient(90deg,${cs.map(x=>okHex(x.color)).join(',')})`:'';
-    return `<div class="ln${g?' g':''}" data-i="${i}" style="${st}">${blk(l.text)}</div>`}).join('');
+  $('lyrics').innerHTML=L.map((l,i)=>`<div class="ln" data-i="${i}">${blk(l.text,l)}</div>`).join('');
   activeIdx=-1;
 }
 function render(){
@@ -188,14 +189,29 @@ function render(){
   $('raw').value=(cur?cur.lines:[]).map(l=>l.text).join('\n\n');
   renderLyrics();renderRows();
 }
-const blk=t=>t.split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${esc(x)}</span>`).join('')||'♪';
+const partsOf=line=>line.split('|').map(x=>x.trim()).filter(Boolean);
+const nParts=t=>Math.max(1,...t.split('\n').map(x=>partsOf(x).length));
+const idsFor=(l,k)=>{const s=l.seg&&l.seg[k];return s&&s.length?s:(l.c||[])};
+function colorOf(ids){const cs=ids.map(id=>chars.find(x=>x.id===id)).filter(Boolean);
+  if(!cs.length)return{cls:'',st:''};
+  if(cs.length===1)return{cls:'',st:`--c:${okHex(cs[0].color)}`};
+  return{cls:' g',st:`--g:linear-gradient(90deg,${cs.map(x=>okHex(x.color)).join(',')})`}}
+const blk=(t,l)=>t.split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${l?partsOf(x).map((p,k)=>{const c=colorOf(idsFor(l,k));return `<span class="p${c.cls}" style="${c.st}">${esc(p)}</span>`}).join(' '):partsOf(x).map(esc).join('<span class="sep"> ┃ </span>')}</span>`).join('')||'♪';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function chipRow(l,i,k){
+  const on=k<0?(l.c||[]):((l.seg&&l.seg[k])||[]);
+  return chars.map(c=>`<button class="chip${on.includes(c.id)?' on':''}" data-i="${i}" data-k="${k}" data-id="${c.id}" style="--c:${okHex(c.color)};--fg:${fgOn(c.color)}">${esc(c.name||'이름없음')}</button>`).join('');
+}
 function renderRows(){
   const L=cur?cur.lines:[];
   next=Math.max(0,L.findIndex(l=>l.t==null));if(L.every(l=>l.t!=null))next=L.length;
   $('rows').innerHTML=L.map((l,i)=>{
-    const ch=chars.map(c=>`<button class="chip${(l.c||[]).includes(c.id)?' on':''}" data-i="${i}" data-id="${c.id}" style="--c:${okHex(c.color)};--fg:${fgOn(c.color)}">${esc(c.name||'이름없음')}</button>`).join('');
-    return `<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div>${blk(l.text)}${ch?`<div class="chips">${ch}</div>`:''}</div><button class="x" data-del="${i}" aria-label="이 묶음 삭제" title="삭제">✕</button></div>`}).join('');
+    const n=nParts(l.text);let ch='';
+    if(chars.length){
+      ch=`<div class="chips">${n>1?'<span class="lab">전체</span>':''}${chipRow(l,i,-1)}</div>`;
+      if(n>1){const f=partsOf(l.text.split('\n')[0]);for(let k=0;k<n;k++)ch+=`<div class="chips"><span class="lab">파트${k+1} “${esc((f[k]||'').slice(0,10))}”</span>${chipRow(l,i,k)}</div>`}
+    }
+    return `<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div>${blk(l.text)}${ch}</div><button class="x" data-del="${i}" aria-label="이 묶음 삭제" title="삭제">✕</button></div>`}).join('');
 }
 function renderChars(){
   $('cList').innerHTML=chars.map((c,i)=>`<div class="cr"><input type="color" value="${okHex(c.color)}" data-i="${i}" data-k="color" aria-label="${esc(c.name)} 색"><input type="text" value="${esc(c.name)}" data-i="${i}" data-k="name" aria-label="이름"><button data-del="${i}" aria-label="캐릭터 삭제">✕</button></div>`).join('')||'<p class="hint">아직 없어요. 이름과 색을 정해 추가하세요.</p>';
@@ -205,8 +221,9 @@ function renderChars(){
 $('apply').onclick=()=>{
   if(!cur)return setStatus('먼저 곡을 불러오세요');
   const old=cur.lines;
-  const pool={};old.forEach(l=>{(pool[l.text]=pool[l.text]||[]).push({t:l.t,c:l.c||[]})});
-  cur.lines=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const o=(pool[text]&&pool[text].length)?pool[text].shift():null;return {t:o?o.t:null,c:o?o.c:[],text}});
+  const key=t=>t.replace(/\s*\|\s*/g,' ').replace(/[ \t]+/g,' ').trim();
+  const pool={};old.forEach(l=>{(pool[key(l.text)]=pool[key(l.text)]||[]).push({t:l.t,c:l.c||[],seg:l.seg||[]})});
+  cur.lines=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const q=pool[key(text)],o=(q&&q.length)?q.shift():null;return {t:o?o.t:null,c:o?o.c:[],seg:o?o.seg:[],text}});
   sel=-1;render();
 };
 function nowT(){return player&&ready?player.getCurrentTime():0}
@@ -219,7 +236,7 @@ $('stamp').onclick=stamp;
 $('undo').onclick=()=>{if(!cur)return;const i=Math.min(next,cur.lines.length)-1;if(i>=0){cur.lines[i].t=null;sel=i;renderRows()}};
 function nudge(d){if(cur&&sel>=0&&cur.lines[sel].t!=null){cur.lines[sel].t=Math.max(0,Math.round((cur.lines[sel].t+d)*10)/10);renderRows()}}
 $('m1').onclick=()=>nudge(-.1);$('p1').onclick=()=>nudge(.1);
-$('rows').onclick=e=>{const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i];l.c=l.c||[];const k=l.c.indexOf(ch.dataset.id);k<0?l.c.push(ch.dataset.id):l.c.splice(k,1);renderLyrics();renderRows();return}
+$('rows').onclick=e=>{const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i],pk=+ch.dataset.k;let arr;if(pk<0){l.c=l.c||[];arr=l.c}else{l.seg=l.seg||[];while(l.seg.length<=pk)l.seg.push([]);l.seg[pk]=l.seg[pk]||[];arr=l.seg[pk]}const k=arr.indexOf(ch.dataset.id);k<0?arr.push(ch.dataset.id):arr.splice(k,1);renderLyrics();renderRows();return}
   const d=e.target.closest('.x');if(d){cur.lines.splice(+d.dataset.del,1);sel=-1;render();return}
   const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
 $('lyrics').onclick=e=>{const r=e.target.closest('.ln');if(!r||!ready)return;const t=cur.lines[+r.dataset.i].t;if(t!=null)player.seekTo(t,true)};
