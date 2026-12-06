@@ -305,7 +305,9 @@ $('load').onclick=()=>openUrl($('url').value);
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')openUrl($('url').value)});
 $('url').addEventListener('paste',()=>setTimeout(()=>openUrl($('url').value),50));
 
-$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({songs:{...shared,...db},chars:allChars()},null,1)],{type:'application/json'}));a.download='songs.json';a.click()};
+$('export').onclick=()=>{
+  if(cur&&cur.lines.length){db[cur.id]={title:cur.title,lines:cur.lines};persist();refreshLib();$('lib').value=cur.id}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({songs:{...shared,...db},chars:allChars()},null,1)],{type:'application/json'}));a.download='songs.json';a.click()};
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.songs){Object.assign(db,j.songs);(j.chars||[]).forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)})}else Object.assign(db,j);persist();persistChars();refreshLib();renderChars();renderRows();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
 
