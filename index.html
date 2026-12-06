@@ -188,7 +188,7 @@ function fmt(t){if(t==null)return '--:--.-';const m=Math.floor(t/60),s=t-m*60;re
 const norm=s=>s.toLowerCase().replace(/\(.*?\)|\[.*?\]|official|mv|m\/v|audio|lyrics?|가사|뮤직비디오|[^\p{L}\p{N}]/gu,'');
 
 function onYouTubeIframeAPIReady(){
-  player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},events:{onReady:()=>{ready=true;if(cur)player.cueVideoById(cur.id)},onStateChange:e=>updatePP(e.data)}});
+  player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},events:{onReady:()=>{ready=true;if(cur)player.cueVideoById(cur.id)},onStateChange:e=>{updatePP(e.data);if(e.data===5)setTimeout(()=>{try{knownDur=player.getDuration()||0}catch(_){}},300)}}});
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 if(window.YT&&YT.Player&&!player)onYouTubeIframeAPIReady();
@@ -211,7 +211,20 @@ async function openUrl(u){
   cur={id,title:title||'(제목 없음)',lines:[]};
   render();play(id);setStatus(viewOnly?'이 곡은 등록된 가사가 없어요':'저장된 가사가 없어요. 편집·싱크에서 만들어주세요.');
 }
-function play(id){if(ready)player.cueVideoById(id);else setStatus('플레이어 로딩 중… 영상이 안 뜨면 https 주소로 접속했는지, 광고차단을 껐는지 확인해주세요')}
+let knownDur=0,adShown=false;
+// 광고 감지(공식 기능이 없어서 추정): 영상 ID가 다르거나, 길이가 원래 곡 길이와 다르면 광고로 판단
+function isAd(){
+  try{
+    if(!ready||!cur)return false;
+    const vd=player.getVideoData&&player.getVideoData();
+    if(vd&&vd.video_id&&vd.video_id!==cur.id)return true;
+    const d=player.getDuration();
+    if(!knownDur&&d>45)knownDur=d;
+    if(knownDur&&d&&Math.abs(d-knownDur)>2)return true;
+  }catch(e){}
+  return false;
+}
+function play(id){knownDur=0;if(ready)player.cueVideoById(id);else setStatus('플레이어 로딩 중… 영상이 안 뜨면 https 주소로 접속했는지, 광고차단을 껐는지 확인해주세요')}
 function openSong(id){const src=db[id]||shared[id];if(!src)return;hideIntro();cur={id,title:src.title,lines:db[id]?src.lines:JSON.parse(JSON.stringify(src.lines))};$('lib').value=id;play(id);render();setStatus('')}
 
 function renderLyrics(){
@@ -272,6 +285,7 @@ $('apply').onclick=()=>{
 function nowT(){return player&&ready?player.getCurrentTime():0}
 function stamp(){
   if(!cur||!cur.lines.length||next>=cur.lines.length)return;
+  if(isAd())return setStatus('광고 중에는 시간을 찍을 수 없어요');
   cur.lines[next].t=Math.max(0,Math.round(nowT()*10)/10);sel=next;renderRows();
   $('rows').querySelector('.r.next')?.scrollIntoView({block:'center',behavior:'smooth'});
 }
@@ -306,11 +320,11 @@ $('save').onclick=()=>{
 };
 $('del').onclick=()=>{if(cur&&db[cur.id]&&confirm('이 곡의 저장된 가사를 삭제할까요?')){delete db[cur.id];persist();refreshLib();cur.lines=[];render();setStatus('삭제했어요')}};
 function refreshLib(){
-  const lo=Object.keys(db),sh=Object.keys(shared).filter(k=>!db[k]);
-  const opt=(k,o)=>`<option value="${esc(k)}">${esc(o[k].title||k)}</option>`;
+  const sh=Object.keys(shared),lo=Object.keys(db).filter(k=>!shared[k]);
+  const opt=(k,o)=>`<option value="${esc(k)}">${esc(o[k].title||k)}${o===shared&&db[k]?' (내 수정본)':''}</option>`;
   $('lib').innerHTML='<option value="">저장된 곡</option>'+(sh.length?`<optgroup label="공유된 곡">${sh.map(k=>opt(k,shared)).join('')}</optgroup>`:'')+(lo.length?`<optgroup label="내 곡">${lo.map(k=>opt(k,db)).join('')}</optgroup>`:'');
   if(cur)$('lib').value=(db[cur.id]||shared[cur.id])?cur.id:'';
-  const btn=(k,o)=>`<button data-id="${esc(k)}">${esc(o[k].title||k)}</button>`;
+  const btn=(k,o)=>`<button data-id="${esc(k)}">${esc(o[k].title||k)}${o===shared&&db[k]?' <span class="hint">· 내 수정본</span>':''}</button>`;
   $('introList').innerHTML=(sh.length?`<p class="hint">공유된 곡</p>${sh.map(k=>btn(k,shared)).join('')}`:'')+(lo.length?`<p class="hint">내 곡 (이 브라우저에만 저장)</p>${lo.map(k=>btn(k,db)).join('')}`:'');
 }
 $('introList').onclick=e=>{const b=e.target.closest('button');if(b)openSong(b.dataset.id)};
@@ -350,6 +364,8 @@ let userScrollUntil=0;
 // 재생 위치에 맞춰 스크롤
 setInterval(()=>{
   if(!cur||!ready||!cur.lines.length||document.body.classList.contains('editing'))return;
+  if(isAd()){if(!adShown){adShown=true;setStatus('광고 재생 중 — 광고가 끝나면 가사가 이어져요')}return}
+  if(adShown){adShown=false;setStatus('')}
   const t=nowT()+0.15;let idx=-1;
   cur.lines.forEach((l,i)=>{if(l.t!=null&&l.t<=t)idx=i});
   if(idx===activeIdx)return;activeIdx=idx;
