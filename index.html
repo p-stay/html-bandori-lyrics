@@ -81,6 +81,16 @@ body.vo .tabs,body.vo #charBox,body.vo #fileRow,body.vo section.edit{display:non
 body.vo aside{max-height:none;overflow:visible;padding:8px 12px;gap:6px}
 body.vo header{padding:8px 12px}
 body.vo #lyrics{padding:30vh 6%}
+/* 보기 전용(모바일): 위쪽을 한 줄로 압축 — 왼쪽 작은 영상, 오른쪽 제목·곡 바꾸기 */
+.only-vo{display:none}
+body.vo .only-vo{display:block}
+body.vo header{display:none}
+body.vo aside{display:grid;grid-template-columns:minmax(0,48%) minmax(0,1fr);grid-template-areas:"p t" "p s" "p c";grid-template-rows:auto auto 1fr;gap:4px 10px;padding:8px 12px;align-items:start}
+body.vo #playerBox{grid-area:p}
+body.vo #title{grid-area:t;font-size:.95rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.vo #status{grid-area:s;font-size:.78rem;min-height:0}
+body.vo #status:empty{display:none}
+body.vo #change2{grid-area:c;align-self:end;justify-self:start;padding:5px 12px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -102,6 +112,7 @@ body.vo #lyrics{padding:30vh 6%}
     <div id="playerBox"><div id="yt"></div></div>
     <p id="title">곡을 불러오세요</p>
     <div id="status"></div>
+    <button id="change2" class="only-vo">곡 바꾸기</button>
     <div class="tabs">
       <button id="tabView" aria-pressed="true">가사 보기</button>
       <button id="tabEdit" aria-pressed="false">편집·싱크</button>
@@ -301,7 +312,7 @@ function refreshLib(){
   $('introList').innerHTML=(sh.length?`<p class="hint">공유된 곡</p>${sh.map(k=>btn(k,shared)).join('')}`:'')+(lo.length?`<p class="hint">내 곡 (이 브라우저에만 저장)</p>${lo.map(k=>btn(k,db)).join('')}`:'');
 }
 $('introList').onclick=e=>{const b=e.target.closest('button');if(b)openSong(b.dataset.id)};
-$('change').onclick=showIntro;
+$('change').onclick=showIntro;$('change2').onclick=showIntro;
 $('cAdd').onclick=()=>{const n=$('cName').value.trim();if(!n)return setStatus('캐릭터 이름을 입력해주세요');chars.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,color:$('cColor').value});$('cName').value='';persistChars();renderChars();renderRows()};
 $('cName').addEventListener('keydown',e=>{if(e.key==='Enter')$('cAdd').click()});
 $('cList').addEventListener('input',e=>{const t=e.target,c=chars[+t.dataset.i];if(!c||!t.dataset.k)return;c[t.dataset.k]=t.value;persistChars();renderLyrics();renderRows()});
