@@ -48,9 +48,9 @@ textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
 @media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line);max-height:46vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-#intro{position:fixed;inset:0;background:rgba(244,246,251,.97);display:grid;place-items:center;z-index:10;padding:16px}
+#intro{position:fixed;inset:0;background:rgba(244,246,251,.97);display:flex;overflow:auto;z-index:10;padding:16px}
 #intro.hide{display:none}
-#intro .card{width:min(520px,100%);display:flex;flex-direction:column;gap:12px}
+#intro .card{margin:auto;width:min(520px,100%);display:flex;flex-direction:column;gap:12px}
 #intro h1{margin:0;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800}
 #intro .row input{flex:1}
 #introList{display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow:auto}
@@ -77,6 +77,10 @@ summary{cursor:pointer;font-weight:500}
 .bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 textarea.et{min-height:0;resize:none;overflow:hidden;line-height:1.5;padding:4px 8px;font-size:.95rem;font-weight:500}
 body.vo .tabs,body.vo #charBox,body.vo #fileRow,body.vo section.edit{display:none!important}
+@supports(height:100dvh){html,body{height:100dvh}}
+body.vo aside{max-height:none;overflow:visible;padding:8px 12px;gap:6px}
+body.vo header{padding:8px 12px}
+body.vo #lyrics{padding:30vh 6%}
 </style>
 </head>
 <body>
