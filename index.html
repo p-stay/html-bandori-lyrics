@@ -107,7 +107,8 @@ textarea.et{min-height:0;resize:none;overflow:hidden;line-height:1.5;padding:4px
       <div id="cList"></div>
     </details>
     <div class="row">
-      <button id="export" title="공유용 songs.json 만들기">songs.json 내보내기</button>
+      <button id="exportOne" title="지금 열린 곡 하나만 파일로 저장">이 곡만 내보내기</button>
+      <button id="export" title="모든 곡을 합쳐 공유용 songs.json 만들기">전체 songs.json 내보내기</button>
       <button id="import">불러오기</button>
       <button id="del">이 곡 삭제</button>
       <input type="file" id="file" accept=".json" hidden>
@@ -305,9 +306,18 @@ $('load').onclick=()=>openUrl($('url').value);
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')openUrl($('url').value)});
 $('url').addEventListener('paste',()=>setTimeout(()=>openUrl($('url').value),50));
 
+function dl(obj,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;a.click()}
+function saveCur(){if(cur&&cur.lines.length){db[cur.id]={title:cur.title,lines:cur.lines};persist();refreshLib();$('lib').value=cur.id;return true}return false}
 $('export').onclick=()=>{
-  if(cur&&cur.lines.length){db[cur.id]={title:cur.title,lines:cur.lines};persist();refreshLib();$('lib').value=cur.id}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({songs:{...shared,...db},chars:allChars()},null,1)],{type:'application/json'}));a.download='songs.json';a.click()};
+  saveCur();
+  const songs={};if(cur&&db[cur.id])songs[cur.id]=db[cur.id];
+  Object.assign(songs,shared,db);
+  dl({songs,chars:allChars()},'songs.json');
+};
+$('exportOne').onclick=()=>{
+  if(!cur||!saveCur())return setStatus('내보낼 곡이 없어요. 곡을 열고 가사를 먼저 입력해주세요');
+  dl({songs:{[cur.id]:db[cur.id]},chars:allChars()},cur.id+'.json');
+};
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.songs){Object.assign(db,j.songs);(j.chars||[]).forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)})}else Object.assign(db,j);persist();persistChars();refreshLib();renderChars();renderRows();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
 
