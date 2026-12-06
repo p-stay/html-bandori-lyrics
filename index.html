@@ -28,7 +28,7 @@ aside{padding:16px;border-right:1px solid var(--line);overflow:auto;display:flex
 .tabs button[aria-pressed=true]{background:var(--hi);color:#fff;border-color:var(--hi);font-weight:800}
 section.view{position:relative;overflow:hidden;min-height:0}
 #lyrics{position:absolute;left:0;right:0;top:0;padding:0 8%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.ln{font-size:clamp(1.4rem,3.2vw,2.4rem);font-weight:800;line-height:1.35;padding:.35em 0;width:fit-content;max-width:100%;color:var(--c,#2a2f45);opacity:.3;transition:opacity .3s,transform .3s;transform-origin:left center;cursor:pointer}
+.ln{font-size:clamp(1.4rem,3.2vw,2.4rem);font-weight:800;line-height:1.35;padding:.35em 0;width:fit-content;max-width:100%;color:var(--c,#7a8099);opacity:.3;transition:opacity .3s,transform .3s;transform-origin:left center;cursor:pointer}
 .ln.g{background-image:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .ln.on{opacity:1;transform:scale(1.04)}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);text-align:center;padding:24px}
@@ -67,7 +67,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;backgro
 summary{cursor:pointer;font-weight:500}
 .cr{display:flex;gap:6px;align-items:center;margin-top:8px}
 .cr input[type=text]{flex:1}
-.p{color:var(--c,#2a2f45)}
+.p{color:var(--c,#7a8099);white-space:pre-wrap}
 .p.g{background-image:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .sep{color:var(--dim);font-weight:400}
 .lab{font-size:.75rem;color:var(--dim);align-self:center;margin-right:2px}
@@ -190,25 +190,28 @@ function render(){
   renderLyrics();renderRows();
 }
 const partsOf=line=>line.split('|').map(x=>x.trim()).filter(Boolean);
+const rawParts=line=>line.split('|').filter(x=>x.trim()!=='');
 const nParts=t=>Math.max(1,...t.split('\n').map(x=>partsOf(x).length));
 const idsFor=(l,k)=>{const s=l.seg&&l.seg[k];return s&&s.length?s:(l.c||[])};
-function colorOf(ids){const cs=ids.map(id=>chars.find(x=>x.id===id)).filter(Boolean);
+function colorOf(ids){
+  if(ids.includes('__all'))return{cls:'',st:'--c:#000'};const cs=ids.map(id=>chars.find(x=>x.id===id)).filter(Boolean);
   if(!cs.length)return{cls:'',st:''};
   if(cs.length===1)return{cls:'',st:`--c:${okHex(cs[0].color)}`};
   return{cls:' g',st:`--g:linear-gradient(90deg,${cs.map(x=>okHex(x.color)).join(',')})`}}
-const blk=(t,l)=>t.split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${l?partsOf(x).map((p,k)=>{const c=colorOf(idsFor(l,k));return `<span class="p${c.cls}" style="${c.st}">${esc(p)}</span>`}).join(' '):partsOf(x).map(esc).join('<span class="sep"> ┃ </span>')}</span>`).join('')||'♪';
+const blk=(t,l)=>t.split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${l?rawParts(x).map((p,k)=>{const c=colorOf(idsFor(l,k));return `<span class="p${c.cls}" style="${c.st}">${esc(p)}</span>`}).join(''):partsOf(x).map(esc).join('<span class="sep"> ┃ </span>')}</span>`).join('')||'♪';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function chipRow(l,i,k){
   const on=k<0?(l.c||[]):((l.seg&&l.seg[k])||[]);
-  return chars.map(c=>`<button class="chip${on.includes(c.id)?' on':''}" data-i="${i}" data-k="${k}" data-id="${c.id}" style="--c:${okHex(c.color)};--fg:${fgOn(c.color)}">${esc(c.name||'이름없음')}</button>`).join('');
+  const all=`<button class="chip${on.includes('__all')?' on':''}" data-i="${i}" data-k="${k}" data-id="__all" style="--c:#111;--fg:#fff">전체</button>`;
+  return all+chars.map(c=>`<button class="chip${on.includes(c.id)?' on':''}" data-i="${i}" data-k="${k}" data-id="${c.id}" style="--c:${okHex(c.color)};--fg:${fgOn(c.color)}">${esc(c.name||'이름없음')}</button>`).join('');
 }
 function renderRows(){
   const L=cur?cur.lines:[];
   next=Math.max(0,L.findIndex(l=>l.t==null));if(L.every(l=>l.t!=null))next=L.length;
   $('rows').innerHTML=L.map((l,i)=>{
     const n=nParts(l.text);let ch='';
-    if(chars.length){
-      ch=`<div class="chips">${n>1?'<span class="lab">전체</span>':''}${chipRow(l,i,-1)}</div>`;
+    {
+      ch=`<div class="chips">${n>1?'<span class="lab">묶음 기본</span>':''}${chipRow(l,i,-1)}</div>`;
       if(n>1){const f=partsOf(l.text.split('\n')[0]);for(let k=0;k<n;k++)ch+=`<div class="chips"><span class="lab">파트${k+1} “${esc((f[k]||'').slice(0,10))}”</span>${chipRow(l,i,k)}</div>`}
     }
     return `<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div>${blk(l.text)}${ch}</div><button class="x" data-del="${i}" aria-label="이 묶음 삭제" title="삭제">✕</button></div>`}).join('');
@@ -236,7 +239,7 @@ $('stamp').onclick=stamp;
 $('undo').onclick=()=>{if(!cur)return;const i=Math.min(next,cur.lines.length)-1;if(i>=0){cur.lines[i].t=null;sel=i;renderRows()}};
 function nudge(d){if(cur&&sel>=0&&cur.lines[sel].t!=null){cur.lines[sel].t=Math.max(0,Math.round((cur.lines[sel].t+d)*10)/10);renderRows()}}
 $('m1').onclick=()=>nudge(-.1);$('p1').onclick=()=>nudge(.1);
-$('rows').onclick=e=>{const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i],pk=+ch.dataset.k;let arr;if(pk<0){l.c=l.c||[];arr=l.c}else{l.seg=l.seg||[];while(l.seg.length<=pk)l.seg.push([]);l.seg[pk]=l.seg[pk]||[];arr=l.seg[pk]}const k=arr.indexOf(ch.dataset.id);k<0?arr.push(ch.dataset.id):arr.splice(k,1);renderLyrics();renderRows();return}
+$('rows').onclick=e=>{const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i],pk=+ch.dataset.k;let arr;if(pk<0){l.c=l.c||[];arr=l.c}else{l.seg=l.seg||[];while(l.seg.length<=pk)l.seg.push([]);l.seg[pk]=l.seg[pk]||[];arr=l.seg[pk]}const id=ch.dataset.id,k=arr.indexOf(id);if(k>=0)arr.splice(k,1);else{if(id==='__all')arr.length=0;else{const a=arr.indexOf('__all');if(a>=0)arr.splice(a,1)}arr.push(id)}renderLyrics();renderRows();return}
   const d=e.target.closest('.x');if(d){cur.lines.splice(+d.dataset.del,1);sel=-1;render();return}
   const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
 $('lyrics').onclick=e=>{const r=e.target.closest('.ln');if(!r||!ready)return;const t=cur.lines[+r.dataset.i].t;if(t!=null)player.seekTo(t,true)};
