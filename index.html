@@ -6,16 +6,17 @@
 <title>가사 싱크</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#151336;--panel:#1e1b4a;--line:#35307a;--dim:#6f6ab0;--text:#e9e7ff;--hi:#ffe45e;--ok:#5be3b0}
+:root{--bg:#f4f6fb;--panel:#ffffff;--line:#d9deee;--dim:#7a8099;--text:#1c2033;--hi:#3558f0;--ok:#12a37a}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column}
 header{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 input,textarea,select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
-input{flex:1;min-width:220px}
+input{min-width:0}
+input[type=color]{flex:none;width:44px;height:38px;padding:2px;cursor:pointer}
 button{cursor:pointer}
 button:hover{border-color:var(--hi)}
-button.primary{background:var(--hi);color:#151336;border-color:var(--hi);font-weight:800}
+button.primary{background:var(--hi);color:#fff;border-color:var(--hi);font-weight:800}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 main{flex:1;display:grid;grid-template-columns:minmax(300px,420px) 1fr;min-height:0}
 aside{padding:16px;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;gap:12px}
@@ -24,12 +25,12 @@ aside{padding:16px;border-right:1px solid var(--line);overflow:auto;display:flex
 #title{font-weight:800;font-size:1.05rem;margin:0}
 #status{color:var(--dim);font-size:.85rem;min-height:1.2em}
 .tabs{display:flex;gap:6px}
-.tabs button[aria-pressed=true]{background:var(--hi);color:#151336;border-color:var(--hi);font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--hi);color:#fff;border-color:var(--hi);font-weight:800}
 section.view{position:relative;overflow:hidden;min-height:0}
 #lyrics{position:absolute;left:0;right:0;top:0;padding:0 8%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.ln{font-size:clamp(1.4rem,3.2vw,2.4rem);font-weight:800;line-height:1.35;padding:.35em 0;color:var(--dim);opacity:.55;transition:color .3s,opacity .3s,transform .3s;transform-origin:left center;cursor:pointer}
-.ln.past{opacity:.4}
-.ln.on{color:var(--hi);opacity:1;transform:scale(1.04)}
+.ln{font-size:clamp(1.4rem,3.2vw,2.4rem);font-weight:800;line-height:1.35;padding:.35em 0;width:fit-content;max-width:100%;color:var(--c,#2a2f45);opacity:.3;transition:opacity .3s,transform .3s;transform-origin:left center;cursor:pointer}
+.ln.g{background-image:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.ln.on{opacity:1;transform:scale(1.04)}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);text-align:center;padding:24px}
 section.edit{overflow:auto;padding:16px;display:none;flex-direction:column;gap:12px}
 body.editing section.edit{display:flex}
@@ -38,7 +39,7 @@ textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hint{color:var(--dim);font-size:.85rem;margin:0}
 #rows{display:flex;flex-direction:column;gap:4px}
-.r{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:6px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer;align-items:center}
+.r{display:grid;grid-template-columns:72px 1fr auto;gap:10px;padding:6px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer;align-items:center}
 .r.sel{border-color:var(--hi);background:var(--panel)}
 .r.next{border-color:var(--ok)}
 .r .t{font-variant-numeric:tabular-nums;color:var(--dim)}
@@ -47,13 +48,25 @@ textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
 @media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-#intro{position:fixed;inset:0;background:rgba(21,19,54,.96);display:grid;place-items:center;z-index:10;padding:16px}
+#intro{position:fixed;inset:0;background:rgba(244,246,251,.97);display:grid;place-items:center;z-index:10;padding:16px}
 #intro.hide{display:none}
 #intro .card{width:min(520px,100%);display:flex;flex-direction:column;gap:12px}
 #intro h1{margin:0;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800}
 #intro .row input{flex:1}
 #introList{display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow:auto}
 #introList button{text-align:left}
+.ln .main,.r .main{display:block}
+.ln .sub{display:block;font-size:.55em;font-weight:500;line-height:1.5;opacity:.85}
+.r .sub{display:block;font-size:.85em;color:var(--dim)}
+.r .x{padding:2px 9px;line-height:1.4;color:var(--dim)}
+.r .x:hover{color:#ff8a8a;border-color:#ff8a8a}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:1px 9px;font-size:.8rem;background:transparent;border:1.5px solid var(--c);border-radius:99px}
+.chip.on{background:var(--c);color:var(--fg)}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
+summary{cursor:pointer;font-weight:500}
+.cr{display:flex;gap:6px;align-items:center;margin-top:8px}
+.cr input[type=text]{flex:1}
 </style>
 </head>
 <body>
@@ -79,6 +92,11 @@ textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
       <button id="tabView" aria-pressed="true">가사 보기</button>
       <button id="tabEdit" aria-pressed="false">편집·싱크</button>
     </div>
+    <details id="charBox">
+      <summary>캐릭터 · 퍼스널컬러</summary>
+      <div class="cr"><input type="text" id="cName" placeholder="캐릭터 이름" aria-label="캐릭터 이름"><input type="color" id="cColor" value="#e8475f" aria-label="퍼스널컬러"><button id="cAdd" class="primary">추가</button></div>
+      <div id="cList"></div>
+    </details>
     <div class="row">
       <button id="export">백업 내보내기</button>
       <button id="import">불러오기</button>
@@ -93,7 +111,7 @@ textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
   </section>
 
   <section class="edit">
-    <textarea id="raw" placeholder="가사를 한 줄씩 붙여넣기 (직접 가진 가사)"></textarea>
+    <textarea id="raw" placeholder="가사를 붙여넣기. 같이 보여줄 줄(원문·발음·번역)은 붙여 쓰고, 다음 가사와는 빈 줄로 구분"></textarea>
     <div class="row">
       <button id="apply">줄 나누기 적용</button>
       <button id="stamp" class="primary">지금 찍기 (Space)</button>
@@ -102,7 +120,7 @@ textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6}
       <button id="p1">+0.1초</button>
       <button id="save" class="primary">저장</button>
     </div>
-    <p class="hint">재생하다가 해당 줄이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
+    <p class="hint">원문·발음·번역은 줄바꿈으로 붙여 쓰면 한 묶음으로 나오고, 빈 줄이 묶음의 끝이에요. 재생하다가 묶음이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
     <div id="rows"></div>
   </section>
 </main>
@@ -115,7 +133,12 @@ const KEY='lyricsync:v1';
 let db={};let player=null,ready=false,cur=null; // cur={id,title,lines:[{t,text}]}
 let next=0,sel=-1,activeIdx=-1;
 
-function loadDb(){try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){db={}}}
+const CKEY='lyricsync:chars:v1';let chars=[];
+function loadDb(){try{db=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){db={}}try{chars=JSON.parse(localStorage.getItem(CKEY)||'[]')}catch(e){chars=[]}}
+function persistChars(){try{localStorage.setItem(CKEY,JSON.stringify(chars))}catch(e){setStatus('캐릭터 저장 실패')}}
+const okHex=h=>/^#[0-9a-f]{6}$/i.test(h)?h:'#888888';
+const fgOn=h=>{const n=parseInt(okHex(h).slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))>160?'#1c2033':'#fff'};
+const cOf=l=>(l.c||[]).map(id=>chars.find(x=>x.id===id)).filter(Boolean);
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){setStatus('저장 실패: 브라우저 저장소를 쓸 수 없어요');return false}}
 function setStatus(m){$('status').textContent=m;$('introMsg').textContent=m}
 function showIntro(){$('intro').classList.remove('hide');$('url').value='';$('url').focus()}
@@ -151,26 +174,39 @@ async function openUrl(u){
 function play(id){if(ready)player.cueVideoById(id);else setStatus('플레이어 로딩 중… 영상이 안 뜨면 https 주소로 접속했는지, 광고차단을 껐는지 확인해주세요')}
 function openSong(id){hideIntro();cur={id,title:db[id].title,lines:db[id].lines};$('lib').value=id;play(id);render();setStatus('')}
 
-function render(){
-  $('title').textContent=cur?cur.title:'곡을 불러오세요';
+function renderLyrics(){
   const L=cur?cur.lines:[];
   $('empty').style.display=L.length?'none':'grid';
-  $('lyrics').innerHTML=L.map((l,i)=>`<div class="ln" data-i="${i}">${esc(l.text)||'♪'}</div>`).join('');
-  $('raw').value=L.map(l=>l.text).join('\n');
-  renderRows();activeIdx=-1;
+  $('lyrics').innerHTML=L.map((l,i)=>{
+    const cs=cOf(l),g=cs.length>1;
+    const st=cs.length===1?`--c:${okHex(cs[0].color)}`:g?`--g:linear-gradient(90deg,${cs.map(x=>okHex(x.color)).join(',')})`:'';
+    return `<div class="ln${g?' g':''}" data-i="${i}" style="${st}">${blk(l.text)}</div>`}).join('');
+  activeIdx=-1;
 }
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function render(){
+  $('title').textContent=cur?cur.title:'곡을 불러오세요';
+  $('raw').value=(cur?cur.lines:[]).map(l=>l.text).join('\n\n');
+  renderLyrics();renderRows();
+}
+const blk=t=>t.split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${esc(x)}</span>`).join('')||'♪';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderRows(){
   const L=cur?cur.lines:[];
   next=Math.max(0,L.findIndex(l=>l.t==null));if(L.every(l=>l.t!=null))next=L.length;
-  $('rows').innerHTML=L.map((l,i)=>`<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><span>${esc(l.text)||'♪'}</span></div>`).join('');
+  $('rows').innerHTML=L.map((l,i)=>{
+    const ch=chars.map(c=>`<button class="chip${(l.c||[]).includes(c.id)?' on':''}" data-i="${i}" data-id="${c.id}" style="--c:${okHex(c.color)};--fg:${fgOn(c.color)}">${esc(c.name||'이름없음')}</button>`).join('');
+    return `<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div>${blk(l.text)}${ch?`<div class="chips">${ch}</div>`:''}</div><button class="x" data-del="${i}" aria-label="이 묶음 삭제" title="삭제">✕</button></div>`}).join('');
+}
+function renderChars(){
+  $('cList').innerHTML=chars.map((c,i)=>`<div class="cr"><input type="color" value="${okHex(c.color)}" data-i="${i}" data-k="color" aria-label="${esc(c.name)} 색"><input type="text" value="${esc(c.name)}" data-i="${i}" data-k="name" aria-label="이름"><button data-del="${i}" aria-label="캐릭터 삭제">✕</button></div>`).join('')||'<p class="hint">아직 없어요. 이름과 색을 정해 추가하세요.</p>';
 }
 
 // 가사 줄 나누기 (이미 찍은 시간은 같은 줄이면 유지)
 $('apply').onclick=()=>{
   if(!cur)return setStatus('먼저 곡을 불러오세요');
   const old=cur.lines;
-  cur.lines=$('raw').value.split('\n').map(s=>s.trim()).filter((s,i,a)=>s||(i>0&&i<a.length-1)).map((text,i)=>({t:old[i]&&old[i].text===text?old[i].t:null,text}));
+  const pool={};old.forEach(l=>{(pool[l.text]=pool[l.text]||[]).push({t:l.t,c:l.c||[]})});
+  cur.lines=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const o=(pool[text]&&pool[text].length)?pool[text].shift():null;return {t:o?o.t:null,c:o?o.c:[],text}});
   sel=-1;render();
 };
 function nowT(){return player&&ready?player.getCurrentTime():0}
@@ -183,7 +219,9 @@ $('stamp').onclick=stamp;
 $('undo').onclick=()=>{if(!cur)return;const i=Math.min(next,cur.lines.length)-1;if(i>=0){cur.lines[i].t=null;sel=i;renderRows()}};
 function nudge(d){if(cur&&sel>=0&&cur.lines[sel].t!=null){cur.lines[sel].t=Math.max(0,Math.round((cur.lines[sel].t+d)*10)/10);renderRows()}}
 $('m1').onclick=()=>nudge(-.1);$('p1').onclick=()=>nudge(.1);
-$('rows').onclick=e=>{const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
+$('rows').onclick=e=>{const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i];l.c=l.c||[];const k=l.c.indexOf(ch.dataset.id);k<0?l.c.push(ch.dataset.id):l.c.splice(k,1);renderLyrics();renderRows();return}
+  const d=e.target.closest('.x');if(d){cur.lines.splice(+d.dataset.del,1);sel=-1;render();return}
+  const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
 $('lyrics').onclick=e=>{const r=e.target.closest('.ln');if(!r||!ready)return;const t=cur.lines[+r.dataset.i].t;if(t!=null)player.seekTo(t,true)};
 document.addEventListener('keydown',e=>{
   if(!document.body.classList.contains('editing')||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
@@ -206,14 +244,18 @@ function refreshLib(){
 }
 $('introList').onclick=e=>{const b=e.target.closest('button');if(b)openSong(b.dataset.id)};
 $('change').onclick=showIntro;
+$('cAdd').onclick=()=>{const n=$('cName').value.trim();if(!n)return setStatus('캐릭터 이름을 입력해주세요');chars.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,color:$('cColor').value});$('cName').value='';persistChars();renderChars();renderRows()};
+$('cName').addEventListener('keydown',e=>{if(e.key==='Enter')$('cAdd').click()});
+$('cList').addEventListener('input',e=>{const t=e.target,c=chars[+t.dataset.i];if(!c||!t.dataset.k)return;c[t.dataset.k]=t.value;persistChars();renderLyrics();renderRows()});
+$('cList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=chars[+b.dataset.del];if(!c||!confirm('“'+c.name+'” 캐릭터를 삭제할까요? 가사에 지정된 것도 해제돼요.'))return;chars.splice(+b.dataset.del,1);const strip=L=>L.forEach(l=>{if(l.c)l.c=l.c.filter(x=>x!==c.id)});Object.values(db).forEach(x=>strip(x.lines));if(cur)strip(cur.lines);persist();persistChars();renderChars();renderLyrics();renderRows()});
 $('lib').onchange=e=>e.target.value&&openSong(e.target.value);
 $('load').onclick=()=>openUrl($('url').value);
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')openUrl($('url').value)});
 $('url').addEventListener('paste',()=>setTimeout(()=>openUrl($('url').value),50));
 
-$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='lyricsync-backup.json';a.click()};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({songs:db,chars},null,1)],{type:'application/json'}));a.download='lyricsync-backup.json';a.click()};
 $('import').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());Object.assign(db,j);persist();refreshLib();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
+$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.songs){Object.assign(db,j.songs);(j.chars||[]).forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)})}else Object.assign(db,j);persist();persistChars();refreshLib();renderChars();renderRows();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
 
 function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1}
 $('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
@@ -231,7 +273,7 @@ setInterval(()=>{
   $('lyrics').style.transform=`translateY(${-Math.max(y,0)}px)`;
 },100);
 
-loadDb();refreshLib();render();
+loadDb();renderChars();refreshLib();render();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)hideIntro()});
 </script>
 </body>
