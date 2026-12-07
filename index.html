@@ -93,12 +93,62 @@ body.vo #status:empty{display:none}
 body.vo #change2{grid-area:c;align-self:end;justify-self:start;padding:5px 12px;font-size:.85rem}
 body.vo #vobar{display:flex;gap:6px;flex-wrap:wrap;grid-area:c;align-self:end}
 body.vo #vobar button{padding:9px 14px;font-size:.9rem}
+/* ---- 콜 모드 ---- */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;border-radius:0;padding:6px 16px;background:transparent}
+.seg button[aria-pressed=true]{background:#111;color:#fff;font-weight:800}
+.seg button[data-m=call][aria-pressed=true]{background:linear-gradient(90deg,#ff2d95,#a855f7)}
+.modebar{display:none}
+body.vo .modebar{display:block;position:sticky;top:0;height:0;z-index:5}
+body.vo .modebar .seg{position:absolute;right:10px;top:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ln.call{color:#111}
+.ln.hasact{padding-top:1.1em}
+.cp{white-space:pre-wrap}
+.cp.gl{color:var(--gc);font-weight:800;text-shadow:0 0 4px var(--gc),0 0 12px var(--gc),0 0 26px var(--gc)}
+.ln.on .cp.gl{animation:glowp 1s ease-in-out infinite}
+@keyframes glowp{0%,100%{text-shadow:0 0 4px var(--gc),0 0 12px var(--gc),0 0 24px var(--gc)}50%{text-shadow:0 0 8px var(--gc),0 0 22px var(--gc),0 0 44px var(--gc),0 0 64px var(--gc)}}
+.ac{position:relative;display:inline-block}
+.ac::before{content:attr(data-ic);position:absolute;left:50%;top:-1.05em;transform:translateX(-50%);font-size:.62em;line-height:1;text-shadow:none}
+.ln.on .ac[data-a=jump]::before{animation:aj .5s ease-in-out infinite}
+.ln.on .ac[data-a=swing]::before{animation:asw .7s ease-in-out infinite}
+.ln.on .ac[data-a=updown]::before{animation:aud .6s ease-in-out infinite}
+.ln.on .ac[data-a=clap]::before{animation:acl .4s ease-in-out infinite}
+.ln.on .ac[data-a=spin]::before{animation:asp 1s linear infinite}
+.ln.on .ac[data-a=wave]::before{animation:awv .6s ease-in-out infinite}
+.ln.on .ac[data-a=shout]::before{animation:ash .5s ease-in-out infinite}
+@keyframes aj{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.5em)}}
+@keyframes asw{0%,100%{transform:translate(-85%,0)}50%{transform:translate(-15%,0)}}
+@keyframes aud{0%,100%{transform:translate(-50%,.15em)}50%{transform:translate(-50%,-.3em)}}
+@keyframes acl{0%,100%{transform:translate(-50%,0) scale(1)}50%{transform:translate(-50%,0) scale(1.45)}}
+@keyframes asp{to{transform:translate(-50%,0) rotate(360deg)}}
+@keyframes awv{0%,100%{transform:translate(-50%,0) rotate(-22deg)}50%{transform:translate(-50%,0) rotate(22deg)}}
+@keyframes ash{0%,100%{transform:translate(-50%,0) scale(1)}50%{transform:translate(-50%,-.1em) scale(1.3)}}
+@media(prefers-reduced-motion:reduce){.ac::before,.cp.gl{animation:none!important}}
+#callBox{display:none;flex-direction:column;gap:12px}
+body.call #callBox{display:flex}
+body.call section.edit>*:not(#callBox){display:none!important}
+.cb{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.cb .t{font-variant-numeric:tabular-nums;color:var(--dim)}
+.cb .t.set{color:var(--ok)}
+.gp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.gd{width:24px;height:24px;border-radius:50%;padding:0;background:var(--c);border:2px solid transparent}
+.gd.on{border-color:#111;box-shadow:0 0 0 2px #fff inset}
+.gd.none{width:auto;padding:0 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:.8rem}
+.gd.none.on{background:#111;color:#fff;border-color:#111}
+.pv{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px;padding-top:1em}
+.chb{position:relative;min-width:1.6em;padding:4px 2px;background:transparent;border:1px dashed var(--line);font-size:1.05rem}
+.chb.sel{border-color:var(--hi);background:#eef1ff}
+.chb .ico{position:absolute;left:50%;top:-1.1em;transform:translateX(-50%);font-size:.85rem;line-height:1}
+.pal{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ab{padding:4px 10px;font-size:.85rem}
+.ab.on{background:var(--hi);color:#fff;border-color:var(--hi)}
 </style>
 </head>
 <body>
 <header>
   <button id="change">곡 바꾸기</button>
   <select id="lib" aria-label="저장된 곡"><option value="">저장된 곡</option></select>
+  <div class="seg" id="modeSeg"><button class="mbtn" data-m="normal" aria-pressed="true">일반</button><button class="mbtn" data-m="call" aria-pressed="false">콜</button></div>
 </header>
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introT">
   <div class="card">
@@ -134,6 +184,7 @@ body.vo #vobar button{padding:9px 14px;font-size:.9rem}
   </aside>
 
   <section class="view" id="viewSec">
+    <div class="modebar"><div class="seg"><button class="mbtn" data-m="normal" aria-pressed="true">일반</button><button class="mbtn" data-m="call" aria-pressed="false">콜</button></div></div>
     <div class="empty" id="empty">저장된 가사가 없어요.<br>‘편집·싱크’에서 가사를 붙여넣고 타이밍을 찍어주세요.</div>
     <div id="lyrics"></div>
   </section>
@@ -151,6 +202,11 @@ body.vo #vobar button{padding:9px 14px;font-size:.9rem}
     </div>
     <p class="hint">가사는 아래 목록의 글상자에서 바로 고칠 수 있고, 시간·캐릭터 지정은 그대로 유지돼요. 원문·발음·번역은 줄바꿈으로 붙여 쓰면 한 묶음으로 나오고, 한 줄 안에서 부르는 사람이 바뀌는 곳에는 | 를 넣으면 파트별로 색을 고를 수 있어요(세 줄 모두 같은 개수로). 빈 줄이 묶음의 끝이에요. 재생하다가 묶음이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
     <div id="rows"></div>
+    <div id="callBox">
+      <div class="row bar"><button id="callSave" class="primary">저장</button><span class="hint" style="margin:0">콜 모드 편집 · 가사 시간은 일반 모드와 같아요</span></div>
+      <p class="hint">① 글상자에서 | 로 파트를 나눠요 (가사 글자는 일반 모드에서만 수정). ② 파트마다 빛나는 색을 골라요 (끔 = 검정). ③ 아래 글자를 눌러서 점프·블레이드 같은 동작 아이콘을 붙여요.</p>
+      <div id="callRows"></div>
+    </div>
   </section>
 </main>
 
@@ -164,12 +220,15 @@ let next=0,sel=-1,activeIdx=-1;
 
 const CKEY='lyricsync:chars:v1';let chars=[];
 let shared={},sharedChars=[];
+let callMode=false,selChar=null;
+const GL=['#ff2d95','#ffd400','#00c8ff','#2bd96b','#a855f7','#ff6a00'];
+const ACTS=[{id:'jump',ic:'⬆️',name:'점프'},{id:'swing',ic:'↔️',name:'블레이드 좌우'},{id:'updown',ic:'↕️',name:'블레이드 위아래'},{id:'clap',ic:'👏',name:'박수'},{id:'spin',ic:'🔄',name:'돌기'},{id:'wave',ic:'👋',name:'손 흔들기'},{id:'shout',ic:'📣',name:'콜'}];
 const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
 async function loadShared(){
   try{
     const r=await fetch('songs.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const j=await r.json(),sg=j.songs||j;
-    Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))shared[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],text:String(l.text||'')}))}});
+    Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))shared[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.filter(a=>a&&Number.isInteger(a.k)&&a.k>=0&&ACTS.some(q=>q.id===a.a)).map(a=>({k:a.k,a:a.a})):[]}))}});
     sharedChars=(j.chars||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
   }catch(e){}
   refreshLib();if(cur)render();
@@ -208,7 +267,7 @@ async function openUrl(u){
   if(n&&!viewOnly){const pool2={...shared,...db};for(const k in pool2){const m=norm(pool2[k].title);if(m&&(n.includes(m)||m.includes(n))){
     if(confirm('저장된 “'+pool2[k].title+'” 가사와 같은 곡인가요?\n(확인 → 이 가사를 이 영상에 연결)')){
       db[id]={title:title||pool2[k].title,lines:JSON.parse(JSON.stringify(pool2[k].lines))};persist();refreshLib();return openSong(id)}}}}
-  cur={id,title:title||'(제목 없음)',lines:[]};
+  cur={id,src:'new',title:title||'(제목 없음)',lines:[]};
   render();play(id);setStatus(viewOnly?'이 곡은 등록된 가사가 없어요':'저장된 가사가 없어요. 편집·싱크에서 만들어주세요.');
 }
 let knownDur=0,adShown=false;
@@ -225,19 +284,29 @@ function isAd(){
   return false;
 }
 function play(id){knownDur=0;if(ready)player.cueVideoById(id);else setStatus('플레이어 로딩 중… 영상이 안 뜨면 https 주소로 접속했는지, 광고차단을 껐는지 확인해주세요')}
-function openSong(id){const src=db[id]||shared[id];if(!src)return;hideIntro();cur={id,title:src.title,lines:db[id]?src.lines:JSON.parse(JSON.stringify(src.lines))};$('lib').value=id;play(id);render();setStatus('')}
+function openSong(id,src){
+  src=src||(shared[id]?'shared':'local');
+  const o=src==='shared'?shared[id]:db[id];if(!o)return;
+  hideIntro();
+  cur={id,src,title:o.title,lines:src==='local'?o.lines:JSON.parse(JSON.stringify(o.lines))};
+  play(id);render();refreshLib();
+  setStatus(src==='shared'&&!viewOnly?'공유된 곡이에요. 고쳐서 저장하면 “내 곡”으로 따로 저장돼요 (공유본은 그대로)':'');
+}
+function showTitle(){$('title').textContent=cur?((cur.src==='shared'?'🌐 ':cur.src==='local'?'🔒 ':'')+cur.title):'곡을 불러오세요'}
+function curSong(){return{title:cur.title,lines:cur.lines}}
+const sameAsShared=()=>cur&&cur.src==='shared'&&shared[cur.id]&&JSON.stringify(cur.lines)===JSON.stringify(shared[cur.id].lines);
 
 function renderLyrics(){
   const L=cur?cur.lines:[];
   $('empty').style.display=L.length?'none':'grid';
-  $('lyrics').innerHTML=L.map((l,i)=>`<div class="ln" data-i="${i}">${blk(l.text,l)}</div>`).join('');
+  $('lyrics').innerHTML=L.map((l,i)=>`<div class="ln${callMode?' call':''}${callMode&&(l.act||[]).length?' hasact':''}" data-i="${i}">${callMode?blkCall(l):blk(l.text,l)}</div>`).join('');
   activeIdx=-1;
 }
 function render(){
-  $('title').textContent=cur?cur.title:'곡을 불러오세요';
+  showTitle();
   $('raw').value=(cur?cur.lines:[]).map(l=>l.text).join('\n\n');
   $('bulk').open=!(cur&&cur.lines.length);
-  renderLyrics();renderRows();
+  selChar=null;renderLyrics();renderRows();renderCall();
 }
 const partsOf=line=>line.split('|').map(x=>x.trim()).filter(Boolean);
 const rawParts=line=>line.split('|').filter(x=>x.trim()!=='');
@@ -250,6 +319,65 @@ function colorOf(ids){
   return{cls:' g',st:`--g:linear-gradient(90deg,${cs.map(x=>okHex(x.color)).join(',')})`}}
 const blk=(t,l)=>t.split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${l?rawParts(x).map((p,k)=>{const c=colorOf(idsFor(l,k));return `<span class="p${c.cls}" style="${c.st}">${esc(p)}</span>`}).join(''):partsOf(x).map(esc).join('<span class="sep"> ┃ </span>')}</span>`).join('')||'♪';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- 콜 모드 ----------
+const plainOf=t=>t.replace(/\|/g,'').replace(/\s+/g,'');
+const ctText=l=>(l.ct&&plainOf(l.ct)===plainOf(l.text))?l.ct:l.text.replace(/\|/g,'');
+const nonBlank=line=>line.split('|').filter(p=>p.trim()!=='');
+const callParts=l=>Math.max(1,...ctText(l).split('\n').map(x=>nonBlank(x).length));
+function callLine(line,i,l){
+  let k=-1,x=0;
+  return line.split('|').map(p=>{
+    const blank=p.trim()==='';let g=0;if(!blank){k++;g=(l.cf&&l.cf[k])|0}
+    const inner=Array.from(p).map(ch=>{
+      let h=esc(ch);
+      if(i===0){const a=(l.act||[]).find(z=>z.k===x),m=a&&ACTS.find(q=>q.id===a.a);if(m)h=`<span class="ac" data-ic="${m.ic}" data-a="${m.id}">${h}</span>`;x++}
+      return h}).join('');
+    return (g>0&&GL[g-1])?`<span class="cp gl" style="--gc:${GL[g-1]}">${inner}</span>`:`<span class="cp">${inner}</span>`;
+  }).join('');
+}
+const blkCall=l=>ctText(l).split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${callLine(x,i,l)}</span>`).join('')||'♪';
+function callDyn(l,i){
+  const n=callParts(l),f=nonBlank(ctText(l).split('\n')[0]);let h='';
+  for(let k=0;k<n;k++){const g=(l.cf&&l.cf[k])|0;
+    h+=`<div class="gp"><span class="lab">파트${k+1} “${esc((f[k]||'').trim().slice(0,10))}”</span><button class="gd none${g===0?' on':''}" data-i="${i}" data-k="${k}" data-g="0">끔</button>${GL.map((c,j)=>`<button class="gd${g===j+1?' on':''}" data-i="${i}" data-k="${k}" data-g="${j+1}" style="--c:${c}" aria-label="빛나는 색 ${j+1}"></button>`).join('')}</div>`}
+  const plain=Array.from(ctText(l).split('\n')[0].replace(/\|/g,'')),acts=l.act||[];
+  h+=`<div class="pv">${plain.map((ch,x)=>{const a=acts.find(z=>z.k===x),m=a&&ACTS.find(q=>q.id===a.a);return `<button class="chb${selChar&&selChar.i===i&&selChar.x===x?' sel':''}" data-i="${i}" data-x="${x}" aria-label="${esc(ch)} 글자 선택">${m?`<span class="ico">${m.ic}</span>`:''}${ch===' '?'&nbsp;':esc(ch)}</button>`}).join('')}</div>`;
+  if(selChar&&selChar.i===i){const ca=acts.find(z=>z.k===selChar.x);
+    h+=`<div class="pal"><span class="lab">“${esc(plain[selChar.x]||'')}” 에 배치:</span>${ACTS.map(q=>`<button class="ab${ca&&ca.a===q.id?' on':''}" data-i="${i}" data-a="${q.id}">${q.ic} ${q.name}</button>`).join('')}<button class="ab" data-i="${i}" data-a="">지우기</button></div>`}
+  return h;
+}
+function updDyn(i){const el=$('callRows').querySelector(`.cb[data-i="${i}"] .cdyn`);if(el&&cur&&cur.lines[i])el.innerHTML=callDyn(cur.lines[i],i)}
+function fitCall(){$('callRows').querySelectorAll('.et').forEach(fit)}
+function renderCall(){
+  const L=cur?cur.lines:[];
+  $('callRows').innerHTML=L.map((l,i)=>`<div class="cb" data-i="${i}" data-n="${callParts(l)}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div><textarea class="et" data-i="${i}" rows="${Math.max(1,ctText(l).split('\n').length)}" aria-label="콜 모드 가사 (| 로 파트 나누기)">${esc(ctText(l))}</textarea><div class="cdyn">${callDyn(l,i)}</div></div></div>`).join('');
+  fitCall();
+}
+function setMode(m){
+  callMode=m==='call';document.body.classList.toggle('call',callMode);
+  document.querySelectorAll('.mbtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+  try{localStorage.setItem('lyricsync:mode',m)}catch(e){}
+  renderLyrics();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b)setMode(b.dataset.m)});
+$('callSave').onclick=()=>$('save').click();
+$('callRows').addEventListener('click',e=>{
+  const g=e.target.closest('.gd');
+  if(g){const i=+g.dataset.i,k=+g.dataset.k,l=cur.lines[i];l.cf=l.cf||[];while(l.cf.length<=k)l.cf.push(0);l.cf[k]=+g.dataset.g;updDyn(i);renderLyrics();return}
+  const c=e.target.closest('.chb');
+  if(c){const prev=selChar&&selChar.i;selChar={i:+c.dataset.i,x:+c.dataset.x};if(prev!=null&&prev!==selChar.i)updDyn(prev);updDyn(selChar.i);return}
+  const a=e.target.closest('.ab');
+  if(a&&selChar){const i=+a.dataset.i,l=cur.lines[i];l.act=(l.act||[]).filter(z=>z.k!==selChar.x);if(a.dataset.a)l.act.push({k:selChar.x,a:a.dataset.a});l.act.sort((p,q)=>p.k-q.k);updDyn(i);renderLyrics()}
+});
+$('callRows').addEventListener('input',e=>{const t=e.target.closest('.et');if(!t)return;const l=cur.lines[+t.dataset.i];fit(t);if(plainOf(t.value)===plainOf(l.text)){l.ct=t.value;renderLyrics()}});
+$('callRows').addEventListener('change',e=>{
+  const t=e.target.closest('.et');if(!t)return;const i=+t.dataset.i,l=cur.lines[i];
+  if(plainOf(t.value)!==plainOf(l.text)){t.value=ctText(l);fit(t);setStatus('콜 모드에서는 글자를 바꿀 수 없어요. | 위치만 바꿔주세요 (가사는 일반 모드에서 수정)');return}
+  l.ct=t.value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');t.value=l.ct;fit(t);
+  const row=t.closest('.cb'),n=callParts(l);if(+row.dataset.n!==n){row.dataset.n=n;updDyn(i)}
+  renderLyrics();
+});
+
 function chipRow(l,i,k){
   const on=k<0?(l.c||[]):((l.seg&&l.seg[k])||[]);
   const all=`<button class="chip${on.includes('__all')?' on':''}" data-i="${i}" data-k="${k}" data-id="__all" style="--c:#111;--fg:#fff">전체</button>`;
@@ -278,8 +406,8 @@ $('apply').onclick=()=>{
   if(!cur)return setStatus('먼저 곡을 불러오세요');
   const old=cur.lines;
   const key=t=>t.replace(/\s*\|\s*/g,' ').replace(/[ \t]+/g,' ').trim();
-  const pool={};old.forEach(l=>{(pool[key(l.text)]=pool[key(l.text)]||[]).push({t:l.t,c:l.c||[],seg:l.seg||[]})});
-  cur.lines=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const q=pool[key(text)],o=(q&&q.length)?q.shift():null;return {t:o?o.t:null,c:o?o.c:[],seg:o?o.seg:[],text}});
+  const pool={};old.forEach(l=>{(pool[key(l.text)]=pool[key(l.text)]||[]).push({t:l.t,c:l.c||[],seg:l.seg||[],ct:l.ct,cf:l.cf||[],act:l.act||[]})});
+  cur.lines=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const q=pool[key(text)],o=(q&&q.length)?q.shift():null;return {t:o?o.t:null,c:o?o.c:[],seg:o?o.seg:[],ct:o?o.ct:undefined,cf:o?o.cf:[],act:o?o.act:[],text}});
   sel=-1;render();
 };
 function nowT(){return player&&ready?player.getCurrentTime():0}
@@ -315,19 +443,26 @@ document.addEventListener('keydown',e=>{
 $('save').onclick=()=>{
   if(!cur)return setStatus('먼저 곡을 불러오세요');
   if(!cur.lines.length)return setStatus('가사를 먼저 입력해주세요');
-  db[cur.id]={title:cur.title,lines:cur.lines};
-  if(persist()){refreshLib();$('lib').value=cur.id;setStatus('저장했어요')}
+  db[cur.id]=curSong();cur.src='local';
+  if(persist()){showTitle();refreshLib();setStatus('내 곡으로 저장했어요')}
 };
-$('del').onclick=()=>{if(cur&&db[cur.id]&&confirm('이 곡의 저장된 가사를 삭제할까요?')){delete db[cur.id];persist();refreshLib();cur.lines=[];render();setStatus('삭제했어요')}};
+$('del').onclick=()=>{
+  if(!cur)return;
+  if(cur.src!=='local'||!db[cur.id])return setStatus('공유된 곡은 여기서 삭제할 수 없어요 (songs.json에서 빼야 해요)');
+  if(!confirm('내 곡에서 이 곡을 삭제할까요? (공유된 곡에는 영향이 없어요)'))return;
+  const id=cur.id;delete db[id];persist();
+  if(shared[id])openSong(id,'shared');else{cur.lines=[];cur.src='new';render();refreshLib()}
+  setStatus('삭제했어요');
+};
 function refreshLib(){
-  const sh=Object.keys(shared),lo=Object.keys(db).filter(k=>!shared[k]);
-  const opt=(k,o)=>`<option value="${esc(k)}">${esc(o[k].title||k)}${o===shared&&db[k]?' (내 수정본)':''}</option>`;
-  $('lib').innerHTML='<option value="">저장된 곡</option>'+(sh.length?`<optgroup label="공유된 곡">${sh.map(k=>opt(k,shared)).join('')}</optgroup>`:'')+(lo.length?`<optgroup label="내 곡">${lo.map(k=>opt(k,db)).join('')}</optgroup>`:'');
-  if(cur)$('lib').value=(db[cur.id]||shared[cur.id])?cur.id:'';
-  const btn=(k,o)=>`<button data-id="${esc(k)}">${esc(o[k].title||k)}${o===shared&&db[k]?' <span class="hint">· 내 수정본</span>':''}</button>`;
-  $('introList').innerHTML=(sh.length?`<p class="hint">공유된 곡</p>${sh.map(k=>btn(k,shared)).join('')}`:'')+(lo.length?`<p class="hint">내 곡 (이 브라우저에만 저장)</p>${lo.map(k=>btn(k,db)).join('')}`:'');
+  const sh=Object.keys(shared),lo=Object.keys(db);
+  const opt=(src,k,o)=>`<option value="${src}:${esc(k)}">${esc(o[k].title||k)}</option>`;
+  $('lib').innerHTML='<option value="">저장된 곡</option>'+(sh.length?`<optgroup label="공유된 곡">${sh.map(k=>opt('shared',k,shared)).join('')}</optgroup>`:'')+(lo.length?`<optgroup label="내 곡">${lo.map(k=>opt('local',k,db)).join('')}</optgroup>`:'');
+  $('lib').value=(cur&&(cur.src==='shared'||cur.src==='local'))?cur.src+':'+cur.id:'';
+  const btn=(src,k,o)=>`<button data-src="${src}" data-id="${esc(k)}">${esc(o[k].title||k)}</button>`;
+  $('introList').innerHTML=(sh.length?`<p class="hint">🌐 공유된 곡</p>${sh.map(k=>btn('shared',k,shared)).join('')}`:'')+(lo.length?`<p class="hint">🔒 내 곡 (이 브라우저에만 저장)</p>${lo.map(k=>btn('local',k,db)).join('')}`:'');
 }
-$('introList').onclick=e=>{const b=e.target.closest('button');if(b)openSong(b.dataset.id)};
+$('introList').onclick=e=>{const b=e.target.closest('button');if(b)openSong(b.dataset.id,b.dataset.src)};
 function updatePP(st){$('pp').textContent=st===1?'⏸ 일시정지':'▶ 재생'}
 $('pp').onclick=()=>{if(!ready||!cur)return setStatus('플레이어 로딩 중… 잠시 후 다시 눌러주세요');player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
 $('change').onclick=showIntro;$('change2').onclick=showIntro;
@@ -335,27 +470,27 @@ $('cAdd').onclick=()=>{const n=$('cName').value.trim();if(!n)return setStatus('�
 $('cName').addEventListener('keydown',e=>{if(e.key==='Enter')$('cAdd').click()});
 $('cList').addEventListener('input',e=>{const t=e.target,c=chars[+t.dataset.i];if(!c||!t.dataset.k)return;c[t.dataset.k]=t.value;persistChars();renderLyrics();renderRows()});
 $('cList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=chars[+b.dataset.del];if(!c||!confirm('“'+c.name+'” 캐릭터를 삭제할까요? 가사에 지정된 것도 해제돼요.'))return;chars.splice(+b.dataset.del,1);const strip=L=>L.forEach(l=>{if(l.c)l.c=l.c.filter(x=>x!==c.id)});Object.values(db).forEach(x=>strip(x.lines));if(cur)strip(cur.lines);persist();persistChars();renderChars();renderLyrics();renderRows()});
-$('lib').onchange=e=>e.target.value&&openSong(e.target.value);
+$('lib').onchange=e=>{const v=e.target.value;if(!v)return;const i=v.indexOf(':');openSong(v.slice(i+1),v.slice(0,i))};
 $('load').onclick=()=>openUrl($('url').value);
 $('url').addEventListener('keydown',e=>{if(e.key==='Enter')openUrl($('url').value)});
 $('url').addEventListener('paste',()=>setTimeout(()=>openUrl($('url').value),50));
 
 function dl(obj,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;a.click()}
-function saveCur(){if(cur&&cur.lines.length){db[cur.id]={title:cur.title,lines:cur.lines};persist();refreshLib();$('lib').value=cur.id;return true}return false}
+function saveCur(){if(!cur||!cur.lines.length)return false;if(sameAsShared())return true;db[cur.id]=curSong();cur.src='local';persist();showTitle();refreshLib();return true}
 $('export').onclick=()=>{
   saveCur();
-  const songs={};if(cur&&db[cur.id])songs[cur.id]=db[cur.id];
+  const songs={};if(cur&&cur.lines.length)songs[cur.id]=curSong();
   Object.assign(songs,shared,db);
   dl({songs,chars:allChars()},'songs.json');
 };
 $('exportOne').onclick=()=>{
   if(!cur||!saveCur())return setStatus('내보낼 곡이 없어요. 곡을 열고 가사를 먼저 입력해주세요');
-  dl({songs:{[cur.id]:db[cur.id]},chars:allChars()},cur.id+'.json');
+  dl({songs:{[cur.id]:curSong()},chars:allChars()},cur.id+'.json');
 };
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.songs){Object.assign(db,j.songs);(j.chars||[]).forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)})}else Object.assign(db,j);persist();persistChars();refreshLib();renderChars();renderRows();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
 
-function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1;else fitAll()}
+function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1;else{fitAll();fitCall()}}
 $('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
 
 // 직접 스크롤하면 잠시 자동 따라가기를 멈춤
@@ -388,7 +523,8 @@ function applyVO(){
 }
 mqVO.addEventListener?mqVO.addEventListener('change',applyVO):mqVO.addListener(applyVO);
 applyVO();
-loadDb();renderChars();refreshLib();render();loadShared();
+let savedMode='normal';try{savedMode=localStorage.getItem('lyricsync:mode')==='call'?'call':'normal'}catch(e){}
+loadDb();renderChars();refreshLib();render();setMode(savedMode);loadShared();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)hideIntro()});
 </script>
 </body>
