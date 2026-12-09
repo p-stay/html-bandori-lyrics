@@ -6,7 +6,7 @@
 <title>가사 싱크</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6fb;--panel:#ffffff;--line:#d9deee;--dim:#7a8099;--text:#1c2033;--hi:#3558f0;--ok:#12a37a}
+:root{--bg:#f4f6fb;--panel:#ffffff;--line:#d9deee;--dim:#7a8099;--text:#1c2033;--hi:#3558f0;--ok:#12a37a;--call:#ff8a1f}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column}
@@ -102,20 +102,18 @@ body.vo #vobar button{padding:9px 14px;font-size:.9rem}
 body.vo .modebar{display:block;position:sticky;top:0;height:0;z-index:5}
 body.vo .modebar .seg{position:absolute;right:10px;top:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .ln.call{color:#111}
-.ln.hasact{padding-top:1.1em}
+.ln.hasact{padding-top:1.5em}
 .cp{white-space:pre-wrap}
-.cp.gl{color:var(--gc);font-weight:800;text-shadow:0 0 6px rgba(30,107,255,.35)}
+.cp.gl{color:var(--gc);font-weight:800;text-shadow:0 0 6px color-mix(in srgb,var(--gc) 40%,transparent)}
 .ln.on .cp.gl{animation:glowp 1.4s ease-in-out infinite}
-@keyframes glowp{0%,100%{text-shadow:0 0 5px rgba(30,107,255,.25)}50%{text-shadow:0 0 10px rgba(30,107,255,.5)}}
-.ac{position:relative;display:inline-block}
-.ac::before{content:attr(data-ic);position:absolute;left:50%;top:-1.05em;transform:translateX(-50%);font-size:.62em;line-height:1;text-shadow:none}
-.ln.on .ac[data-a=jump]::before{animation:aj .5s ease-in-out infinite}
-.ln.on .ac[data-a=swing]::before{animation:asw .7s ease-in-out infinite}
-.ln.on .ac[data-a=updown]::before{animation:aud .6s ease-in-out infinite}
-.ln.on .ac[data-a=clap]::before{animation:acl .4s ease-in-out infinite}
-.ln.on .ac[data-a=spin]::before{animation:asp 1s linear infinite}
-.ln.on .ac[data-a=wave]::before{animation:awv .6s ease-in-out infinite}
-.ln.on .ac[data-a=shout]::before{animation:ash .5s ease-in-out infinite}
+@keyframes glowp{0%,100%{text-shadow:0 0 5px color-mix(in srgb,var(--gc) 28%,transparent)}50%{text-shadow:0 0 10px color-mix(in srgb,var(--gc) 52%,transparent)}}
+.ln.on .rc.rs[data-a=jump]::before{animation:aj .5s ease-in-out infinite}
+.ln.on .rc.rs[data-a=swing]::before{animation:asw .7s ease-in-out infinite}
+.ln.on .rc.rs[data-a=updown]::before{animation:aud .6s ease-in-out infinite}
+.ln.on .rc.rs[data-a=clap]::before{animation:acl .4s ease-in-out infinite}
+.ln.on .rc.rs[data-a=spin]::before{animation:asp 1s linear infinite}
+.ln.on .rc.rs[data-a=wave]::before{animation:awv .6s ease-in-out infinite}
+.ln.on .rc.rs[data-a=shout]::before{animation:ash .5s ease-in-out infinite}
 @keyframes aj{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.5em)}}
 @keyframes asw{0%,100%{transform:translate(-85%,0)}50%{transform:translate(-15%,0)}}
 @keyframes aud{0%,100%{transform:translate(-50%,.15em)}50%{transform:translate(-50%,-.3em)}}
@@ -123,11 +121,20 @@ body.vo .modebar .seg{position:absolute;right:10px;top:8px;box-shadow:0 2px 8px 
 @keyframes asp{to{transform:translate(-50%,0) rotate(360deg)}}
 @keyframes awv{0%,100%{transform:translate(-50%,0) rotate(-22deg)}50%{transform:translate(-50%,0) rotate(22deg)}}
 @keyframes ash{0%,100%{transform:translate(-50%,0) scale(1)}50%{transform:translate(-50%,-.1em) scale(1.3)}}
-@media(prefers-reduced-motion:reduce){.ac::before,.cp.gl{animation:none!important}}
+.rc{position:relative;display:inline-block;white-space:pre}
+.rc::after{content:'';position:absolute;left:0;right:0;top:-.24em;height:.09em;min-height:3px;background:var(--call);opacity:.85}
+.rc.rs::after{border-radius:3px 0 0 3px}.rc.re::after{border-radius:0 3px 3px 0}.rc.rs.re::after{border-radius:3px}
+.rc.rs::before{content:attr(data-ic);position:absolute;left:50%;top:-1.55em;transform:translateX(-50%);font-size:.62em;line-height:1;text-shadow:none}
+.ln.on .rc::after{animation:barp .5s ease-in-out infinite}
+@keyframes barp{0%,100%{opacity:.45}50%{opacity:1}}
+.chb.has{background:#fff1e0}
+@media(prefers-reduced-motion:reduce){.rc::before,.rc::after,.cp.gl{animation:none!important}}
 #callBox{display:none;flex-direction:column;gap:12px}
 body.call #callBox{display:flex}
 body.call section.edit>*:not(#callBox){display:none!important}
 .cb{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.cb{cursor:pointer}
+.cb.sel{border-color:var(--hi)}
 .cb .t{font-variant-numeric:tabular-nums;color:var(--dim)}
 .cb .t.set{color:var(--ok)}
 .gp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
@@ -135,8 +142,8 @@ body.call section.edit>*:not(#callBox){display:none!important}
 .gd.on{border-color:#111;box-shadow:0 0 0 2px #fff inset}
 .gd.none{width:auto;padding:0 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:.8rem}
 .gd.none.on{background:#111;color:#fff;border-color:#111}
-.gd.lit{width:auto;padding:0 12px;border-radius:99px;background:var(--panel);border:1px solid #1e6bff;color:#1e6bff;font-size:.8rem;box-shadow:none}
-.gd.lit.on{background:#1e6bff;color:#fff;border-color:#1e6bff;box-shadow:none}
+.gd.lit{width:auto;padding:0 12px;border-radius:99px;background:var(--panel);border:1px solid var(--call);color:var(--call);font-size:.8rem;box-shadow:none}
+.gd.lit.on{background:var(--call);color:#fff;border-color:var(--call);box-shadow:none}
 .pv{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px;padding-top:1em}
 .chb{position:relative;min-width:1.6em;padding:4px 2px;background:transparent;border:1px dashed var(--line);font-size:1.05rem}
 .chb.sel{border-color:var(--hi);background:#eef1ff}
@@ -206,7 +213,7 @@ body.call section.edit>*:not(#callBox){display:none!important}
     <div id="rows"></div>
     <div id="callBox">
       <div class="row bar"><button id="callSave" class="primary">저장</button><span class="hint" style="margin:0">콜 모드 편집 · 가사 시간은 일반 모드와 같아요</span></div>
-      <p class="hint">① 글상자에서 | 로 파트를 나눠요 (가사 글자는 일반 모드에서만 수정). ② 파트마다 빛나게(파란색) 할지 정해요 (끔 = 검정). ③ 아래 글자를 눌러서 점프·블레이드 같은 동작 아이콘을 붙여요.</p>
+      <p class="hint">① 글상자에서 | 로 파트를 나눠요 (가사 글자는 일반 모드에서만 수정). ② 파트마다 빛나게(파란색) 할지 정해요 (끔 = 검정). ③ 동작 구간: 아래 글자에서 시작 글자를 누르고, 끝 글자를 눌러 구간을 잡은 뒤 동작(박수·점프·블레이드 등)을 고르세요. 구간 위에 막대와 아이콘이 표시돼요.</p>
       <div id="callRows"></div>
     </div>
   </section>
@@ -223,14 +230,14 @@ let next=0,sel=-1,activeIdx=-1;
 const CKEY='lyricsync:chars:v1';let chars=[];
 let shared={},sharedChars=[];
 let callMode=false,selChar=null;
-const GL=['#1e6bff'];
+const GL=[(getComputedStyle(document.documentElement).getPropertyValue('--call')||'#ff8a1f').trim()];
 const ACTS=[{id:'jump',ic:'⬆️',name:'점프'},{id:'swing',ic:'↔️',name:'블레이드 좌우'},{id:'updown',ic:'↕️',name:'블레이드 위아래'},{id:'clap',ic:'👏',name:'박수'},{id:'spin',ic:'🔄',name:'돌기'},{id:'wave',ic:'👋',name:'손 흔들기'},{id:'shout',ic:'📣',name:'콜'}];
 const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
 async function loadShared(){
   try{
     const r=await fetch('songs.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const j=await r.json(),sg=j.songs||j;
-    Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))shared[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.filter(a=>a&&Number.isInteger(a.k)&&a.k>=0&&ACTS.some(q=>q.id===a.a)).map(a=>({k:a.k,a:a.a})):[]}))}});
+    Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))shared[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{if(!a||!ACTS.some(q=>q.id===a.a))return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,a:a.a}}).filter(Boolean):[]}))}});
     sharedChars=(j.chars||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
   }catch(e){}
   refreshLib();if(cur)render();
@@ -325,6 +332,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const plainOf=t=>t.replace(/\|/g,'').replace(/\s+/g,'');
 const ctText=l=>(l.ct&&plainOf(l.ct)===plainOf(l.text))?l.ct:l.text.replace(/\|/g,'');
 const nonBlank=line=>line.split('|').filter(p=>p.trim()!=='');
+function rangeAt(l,x){for(const a of (l.act||[])){const s=a.s??a.k,e=a.e??s;if(x>=s&&x<=e){const m=ACTS.find(q=>q.id===a.a);if(m)return{s,e,m}}}return null}
 const callParts=l=>Math.max(1,...ctText(l).split('\n').map(x=>nonBlank(x).length));
 function callLine(line,i,l){
   let k=-1,x=0;
@@ -332,7 +340,7 @@ function callLine(line,i,l){
     const blank=p.trim()==='';let g=0;if(!blank){k++;g=(l.cf&&l.cf[k])|0}
     const inner=Array.from(p).map(ch=>{
       let h=esc(ch);
-      if(i===0){const a=(l.act||[]).find(z=>z.k===x),m=a&&ACTS.find(q=>q.id===a.a);if(m)h=`<span class="ac" data-ic="${m.ic}" data-a="${m.id}">${h}</span>`;x++}
+      if(i===0){const r=rangeAt(l,x);if(r)h=`<span class="rc${x===r.s?' rs':''}${x===r.e?' re':''}" data-ic="${r.m.ic}" data-a="${r.m.id}">${h}</span>`;x++}
       return h}).join('');
     return (g>0)?`<span class="cp gl" style="--gc:${GL[0]}">${inner}</span>`:`<span class="cp">${inner}</span>`;
   }).join('');
@@ -343,9 +351,12 @@ function callDyn(l,i){
   for(let k=0;k<n;k++){const g=(l.cf&&l.cf[k])|0;
     h+=`<div class="gp"><span class="lab">파트${k+1} “${esc((f[k]||'').trim().slice(0,10))}”</span><button class="gd none${g===0?' on':''}" data-i="${i}" data-k="${k}" data-g="0">끔</button><button class="gd lit${g>0?' on':''}" data-i="${i}" data-k="${k}" data-g="1">✨ 빛남</button></div>`}
   const plain=Array.from(ctText(l).split('\n')[0].replace(/\|/g,'')),acts=l.act||[];
-  h+=`<div class="pv">${plain.map((ch,x)=>{const a=acts.find(z=>z.k===x),m=a&&ACTS.find(q=>q.id===a.a);return `<button class="chb${selChar&&selChar.i===i&&selChar.x===x?' sel':''}" data-i="${i}" data-x="${x}" aria-label="${esc(ch)} 글자 선택">${m?`<span class="ico">${m.ic}</span>`:''}${ch===' '?'&nbsp;':esc(ch)}</button>`}).join('')}</div>`;
-  if(selChar&&selChar.i===i){const ca=acts.find(z=>z.k===selChar.x);
-    h+=`<div class="pal"><span class="lab">“${esc(plain[selChar.x]||'')}” 에 배치:</span>${ACTS.map(q=>`<button class="ab${ca&&ca.a===q.id?' on':''}" data-i="${i}" data-a="${q.id}">${q.ic} ${q.name}</button>`).join('')}<button class="ab" data-i="${i}" data-a="">지우기</button></div>`}
+  const mine=selChar&&selChar.i===i?selChar:null,se=mine?(mine.e??mine.s):-1;
+  h+=`<div class="pv">${plain.map((ch,x)=>{const r=rangeAt(l,x),inSel=mine&&x>=mine.s&&x<=se;
+    return `<button class="chb${inSel?' sel':''}${r?' has':''}" data-i="${i}" data-x="${x}" aria-label="${esc(ch)} 글자 선택">${r&&x===r.s?`<span class="ico">${r.m.ic}</span>`:''}${ch===' '?'&nbsp;':esc(ch)}</button>`}).join('')}</div>`;
+  if(mine&&mine.e==null)h+=`<p class="hint" style="margin:6px 0 0">시작 글자를 골랐어요. 끝 글자를 눌러주세요 (한 글자만이면 같은 글자를 한 번 더).</p>`;
+  if(mine&&mine.e!=null)h+=`<div class="pal"><span class="lab">“${esc(plain.slice(mine.s,mine.e+1).join('').slice(0,10))}” 구간에 배치:</span>${ACTS.map(q=>`<button class="ab" data-i="${i}" data-a="${q.id}">${q.ic} ${q.name}</button>`).join('')}</div>`;
+  if(acts.length)h+=`<div class="pal"><span class="lab">배치된 동작:</span>${acts.map((z,idx)=>{const s=z.s??z.k,e=z.e??s,m=ACTS.find(q=>q.id===z.a);return m?`<button class="ab" data-i="${i}" data-rm="${idx}">${m.ic} “${esc(plain.slice(s,e+1).join('').slice(0,8))}” ✕</button>`:''}).join('')}</div>`;
   return h;
 }
 function updDyn(i){const el=$('callRows').querySelector(`.cb[data-i="${i}"] .cdyn`);if(el&&cur&&cur.lines[i])el.innerHTML=callDyn(cur.lines[i],i)}
@@ -364,12 +375,24 @@ function setMode(m){
 document.addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b)setMode(b.dataset.m)});
 $('callSave').onclick=()=>$('save').click();
 $('callRows').addEventListener('click',e=>{
+  const cb=e.target.closest('.cb');
+  if(cb&&!e.target.closest('.et,.gd,.chb,.ab')){
+    $('callRows').querySelectorAll('.cb.sel').forEach(x=>x.classList.remove('sel'));cb.classList.add('sel');
+    const t=cur.lines[+cb.dataset.i].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);
+    return;
+  }
   const g=e.target.closest('.gd');
   if(g){const i=+g.dataset.i,k=+g.dataset.k,l=cur.lines[i];l.cf=l.cf||[];while(l.cf.length<=k)l.cf.push(0);l.cf[k]=+g.dataset.g;updDyn(i);renderLyrics();return}
   const c=e.target.closest('.chb');
-  if(c){const prev=selChar&&selChar.i;selChar={i:+c.dataset.i,x:+c.dataset.x};if(prev!=null&&prev!==selChar.i)updDyn(prev);updDyn(selChar.i);return}
+  if(c){const i=+c.dataset.i,x=+c.dataset.x,prev=selChar&&selChar.i;
+    if(selChar&&selChar.i===i&&selChar.e==null){const s0=selChar.s;selChar={i,s:Math.min(s0,x),e:Math.max(s0,x)}}else selChar={i,s:x,e:null};
+    if(prev!=null&&prev!==i)updDyn(prev);updDyn(i);return}
   const a=e.target.closest('.ab');
-  if(a&&selChar){const i=+a.dataset.i,l=cur.lines[i];l.act=(l.act||[]).filter(z=>z.k!==selChar.x);if(a.dataset.a)l.act.push({k:selChar.x,a:a.dataset.a});l.act.sort((p,q)=>p.k-q.k);updDyn(i);renderLyrics()}
+  if(a&&a.dataset.rm!=null){const i=+a.dataset.i,l=cur.lines[i];l.act=(l.act||[]).filter((z,idx)=>idx!==+a.dataset.rm);updDyn(i);renderLyrics();return}
+  if(a&&selChar&&selChar.e!=null){const i=+a.dataset.i,l=cur.lines[i],s0=selChar.s,en=selChar.e;
+    l.act=(l.act||[]).filter(z=>{const zs=z.s??z.k,ze=z.e??zs;return ze<s0||zs>en});
+    l.act.push({s:s0,e:en,a:a.dataset.a});l.act.sort((p,q)=>(p.s??p.k)-(q.s??q.k));
+    selChar=null;updDyn(i);renderLyrics()}
 });
 $('callRows').addEventListener('input',e=>{const t=e.target.closest('.et');if(!t)return;const l=cur.lines[+t.dataset.i];fit(t);if(plainOf(t.value)===plainOf(l.text)){l.ct=t.value;renderLyrics()}});
 $('callRows').addEventListener('change',e=>{
