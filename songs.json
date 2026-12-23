@@ -18,20 +18,30 @@
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "気がついたら火がついてる 茶化してよ Rimfire (Hi Hi Hi)\n키가 츠이타라 히가 츠이테루 챠카시테요- Rimfire (Hi Hi Hi)\n정신 차려 보니 불이 붙어 있어 놀려 봐 Rimfire (Hi Hi Hi)"
+     "text": "気がついたら火がついてる 茶化してよ Rimfire |(Hi Hi Hi)\n키가 츠이타라 히가 츠이테루 챠카시테요- Rimfire |(Hi Hi Hi)\n정신 차려 보니 불이 붙어 있어 놀려 봐 Rimfire |(Hi Hi Hi)"
     },
     {
      "t": 7.8,
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "Get on! 上昇連合 完全燃焼 (Burn!)\nGet on! 죠-쇼-렌고- 칸젠넨쇼- (Burn!)\nGet on! 상승 연합 완전 연소 (Burn!)"
+     "text": "Get on! 上昇連合 完全燃焼 |(Burn!)\nGet on! 죠-쇼-렌고- 칸젠넨쇼- |(Burn!)\nGet on! 상승 연합 완전 연소 |(Burn!)"
     },
     {
      "t": 10.6,
@@ -48,10 +58,15 @@
      "c": [
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "全部 Ride on pride ビートに乗せて(Ride on!)\n젠부 Ride on pride 비-토니 노세테 (Ride on!)\n전부 Ride on pride 비트에 실어서 (Ride on!)"
+     "text": "全部 Ride on pride ビートに乗せて|(Ride on!)\n젠부 Ride on pride 비-토니 노세테 |(Ride on!)\n전부 Ride on pride 비트에 실어서 |(Ride on!)"
     },
     {
      "t": 17,
@@ -67,10 +82,15 @@
       "cmxbkqrso6ff",
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "Do it Do it now! (Ride on!)"
+     "text": "Do it Do it now! |(Ride on!)"
     },
     {
      "t": 23.4,
@@ -135,10 +155,15 @@
      "c": [
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "見てるだけじゃ退屈だから (Hey Hey! バッチコイ！ バッチリスゴい！)\n미테루다케쟈 타이쿠츠다카라 (Hey Hey! 밧치코이! 밧치리 스고이!)\n보고만 있으면 지루하니까 (Hey Hey! 얼마든지 덤벼! 완전 대단해!)"
+     "text": "見てるだけじゃ退屈だから |(Hey Hey! バッチコイ！ バッチリスゴい！)\n미테루다케쟈 타이쿠츠다카라 |(Hey Hey! 밧치코이! 밧치리 스고이!)\n보고만 있으면 지루하니까 |(Hey Hey! 얼마든지 덤벼! 완전 대단해!)"
     },
     {
      "t": 49,
@@ -155,30 +180,49 @@
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "Keep on! Going on! Rolling stone でもいいぞ！(Hi Hi Hi)\nKeep on! Going on! Rolling stone 데모 이이조! (Hi Hi Hi)\nKeep on! Going on! Rolling stone이어도 괜찮아! (Hi Hi Hi)"
+     "text": "Keep on! Going on! Rolling stone でもいいぞ！|(Hi Hi Hi)\nKeep on! Going on! Rolling stone 데모 이이조! |(Hi Hi Hi)\nKeep on! Going on! Rolling stone이어도 괜찮아! |(Hi Hi Hi)"
     },
     {
      "t": 55.6,
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "そのめげない意志ならMake it up! 道になる (Bang!)\n소노 메게나이 이시나라 Make it up! 미치니 나루 (Bang!)\n그 꺾이지 않는 의지라면 Make it up! 길이 될 거야 (Bang!)"
+     "text": "そのめげない意志ならMake it up! 道になる |(Bang!)\n소노 메게나이 이시나라 Make it up! 미치니 나루 |(Bang!)\n그 꺾이지 않는 의지라면 Make it up! 길이 될 거야 |(Bang!)"
     },
     {
      "t": 58.4,
      "c": [
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkqrso6ff"
+      ],
+      [
+       "cmxbkqrso6ff",
+       "cmxbkr1i31aw"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "他愛もない 苛立ちだって手厚く歓迎だ！\n타아이모나이 이라다치다앗테 테아츠쿠 칸게이다!\n시시한 초조함조차 두 팔 벌려 환영이야!"
+     "text": "他愛もない 苛立ちだって|手厚く|歓迎だ！\n타아이모나이 이라다치다앗테 |테아츠쿠| 칸게이다!\n시시한 초조함조차 |두 팔 벌려| 환영이야!"
     },
     {
      "t": 66.2,
@@ -217,10 +261,19 @@
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkr1i31aw"
+      ],
+      [
+       "cmxbkqrso6ff",
+       "cmxbkr1i31aw"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "心も身体も成長中さ！\n코코로모 카라다모 세이쵸-츄-사!\n마음도 몸도 성장 중이야!"
+     "text": "心も|身体も|成長中さ！\n코코로모 |카라다모| 세이쵸-츄-사!\n마음도 |몸도| 성장 중이야!"
     },
     {
      "t": 79.2,
@@ -257,10 +310,15 @@
      "c": [
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "全部 Ride on pride ビートに乗せて (Ride on!)\n젠부 Ride on pride 비-토니 노세테 (Ride on!)\n전부 Ride on pride 비트에 실어서 (Ride on!)"
+     "text": "全部 Ride on pride ビートに乗せて |(Ride on!)\n젠부 Ride on pride 비-토니 노세테 |(Ride on!)\n전부 Ride on pride 비트에 실어서 |(Ride on!)"
     },
     {
      "t": 92.2,
@@ -276,10 +334,15 @@
       "cmxbkqrso6ff",
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "Do it Do it now (Ride on!)"
+     "text": "Do it Do it now |(Ride on!)"
     },
     {
      "t": 98.6,
@@ -294,101 +357,160 @@
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "Let's make some noise! (Try again!)"
+     "text": "Let's make some noise! |(Try again!)"
     },
     {
      "t": 105.2,
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "頑な型ハマる 見たくない (ないないない！)\n카타쿠나 카타하마루 미타쿠나이 (나이 나이 나이!)\n완고하게 틀에 박히는 건 보고 싶지 않아 (않아 않아 않아!)"
+     "text": "頑な型ハマる 見たくない |(ないないない！)\n카타쿠나 카타하마루 미타쿠나이 |(나이 나이 나이!)\n완고하게 틀에 박히는 건 보고 싶지 않아 |(않아 않아 않아!)"
     },
     {
      "t": 108.4,
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "ウザいくらいのバンザイを期待したい (バーンザイ！)\n우자이 쿠라이노 반자이오 키타이시타이 (바-안자이!)\n짜증날 정도로 만세를 기대하고 싶어 (만~세!)"
+     "text": "ウザいくらいのバンザイを期待したい |(バーンザイ！)\n우자이 쿠라이노 반자이오 키타이시타이 |(바-안자이!)\n짜증날 정도로 만세를 기대하고 싶어 |(만~세!)"
     },
     {
      "t": 111.4,
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "天下の応援歌 前座の大喧嘩 (ファイファイ！)\n텐카노 오-엔카 젠자노 오-겐카 (화이 화이!)\n천하의 응원가 개막의 대판 싸움 (파이 파이!)"
+     "text": "天下の応援歌 前座の大喧嘩 |(ファイファイ！)\n텐카노 오-엔카 젠자노 오-겐카 |(화이 화이!)\n천하의 응원가 개막의 대판 싸움 |(파이 파이!)"
     },
     {
      "t": 114.6,
      "c": [
-      "cmxbkr1i31aw",
-      "cmxbkqrso6ff"
+      "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkqrso6ff"
+      ],
+      [
+       "cmxbkr1i31aw"
+      ],
+      [
+       "cmxbkqrso6ff"
+      ],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "5 (5!) 4 (4!) 3 2 1 GO!!\n파이브! (파이브!) 포 (포!) 쓰리 투 원 GO!!\n5 (5!) 4 (4!) 3 2 1 GO!!"
+     "text": "5 |(5!)| 4 |(4!)| 3 2 1 GO!!\n파이브! |(파이브!)| 포 |(포!)| 쓰리 투 원 GO!!\n5 |(5!)| 4 |(4!)| 3 2 1 GO!!"
     },
     {
      "t": 117.8,
      "c": [
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "(Take1) 追いかけるのは理想だけで\n(Take1) 오이카케루노와 리소-다케데\n(Take1) 뒤쫓는 것은 이상뿐이고"
+     "text": "(Take1)| 追いかけるのは理想だけで\n(Take1)| 오이카케루노와 리소-다케데\n(Take1)| 뒤쫓는 것은 이상뿐이고"
     },
     {
      "t": 121,
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "(Take2) 想像の斜め45度を\n(Take2) 소-조-노 나나메 욘쥬-고도오\n(Take2) 상상의 기울기 45도를"
+     "text": "(Take2)| 想像の斜め45度を\n(Take2)| 소-조-노 나나메 욘쥬-고도오\n(Take2)| 상상의 기울기 45도를"
     },
     {
      "t": 124.2,
      "c": [
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "(Take3) 飛び越えて叫んでみろ\n(Take3) 토비코에테 사켄데미로\n(Take3) 뛰어넘어서 외쳐 봐"
+     "text": "(Take3)| 飛び越えて叫んでみろ\n(Take3)| 토비코에테 사켄데미로\n(Take3)| 뛰어넘어서 외쳐 봐"
     },
     {
      "t": 127.2,
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkr1i31aw"
+      ],
+      [],
+      [
+       "cmxbkr1i31aw"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "もう世界中驚かす 無我夢中打ち鳴らすリズムで\n모- 세카이쥬- 오도로카스 무가무츄- 우치나라스 리즈무데\n이제 온 세상을 놀라게 할 정신없이 울려 퍼뜨리는 리듬으로"
+     "text": "もう世界中|驚かす| 無我夢中|打ち鳴らすリズムで\n모- 세카이쥬-| 오도로카스| 무가무츄-| 우치나라스 리즈무데\n이제 온 세상을| 놀라게| 할 정신없이| 울려 퍼뜨리는 리듬으로"
     },
     {
      "t": 131,
      "c": [
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "前のめりが定位置でしょ(ウェイウェイ Wait for 全霊で来い！ )\n마에노메리가 테-이치데쇼 (웨이웨이 Wait for 젠레-데 코이!)\n몸을 앞으로 기울이는 게 정위치잖아 (웨이웨이 Wait for 전력으로 덤벼!)"
+     "text": "前のめりが定位置でしょ|(ウェイウェイ Wait for 全霊で来い！ )\n마에노메리가 테-이치데쇼 |(웨이웨이 Wait for 젠레-데 코이!)\n몸을 앞으로 기울이는 게 정위치잖아 |(웨이웨이 Wait for 전력으로 덤벼!)"
     },
     {
      "t": 136.8,
@@ -437,10 +559,19 @@
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkr1i31aw"
+      ],
+      [
+       "cmxbkqrso6ff",
+       "cmxbkr1i31aw"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "我らが鳴らすは 無敵級の爆音！！\n와레라가 나라스와 무테키큐-노 바쿠온!!\n우리가 울리는 건 무적급의 굉음!!"
+     "text": "我らが|鳴らすは| 無敵級の爆音！！\n와레라가 |나라스와| 무테키큐-노 바쿠온!!\n우리가 |울리는 건| 무적급의 굉음!!"
     },
     {
      "t": 158,
@@ -534,13 +665,21 @@
     {
      "t": 189.8,
      "c": [
-      "cmxbkqrso6ff",
       "cmxbkr1i31aw"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkqrso6ff",
+       "cmxbkr1i31aw"
+      ],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "成長中さ！ 爆走中だ！(Fu-!)\n세이쵸-츄-사! 바쿠소-츄-다! (Fu-!)\n성장 중이야! 폭주 중이다! (Fu-!)"
+     "text": "成長中さ！| 爆走中だ！|(Fu-!)\n세이쵸-츄-사!| 바쿠소-츄-다! |(Fu-!)\n성장 중이야!| 폭주 중이다! |(Fu-!)"
     },
     {
      "t": 194.2,
@@ -579,10 +718,19 @@
      "c": [
       "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkr1i31aw"
+      ],
+      [
+       "cmxbkqrso6ff",
+       "cmxbkr1i31aw"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "心も身体も成長中さ！\n코코로모 카라다모 세이쵸-츄-사!\n마음도 몸도 성장 중이야!"
+     "text": "心も|身体も|成長中さ！\n코코로모 |카라다모| 세이쵸-츄-사!\n마음도 |몸도| 성장 중이야!"
     },
     {
      "t": 207.2,
@@ -627,13 +775,21 @@
     {
      "t": 219.6,
      "c": [
-      "cmxbkqrso6ff",
-      "cmxbkr1i31aw"
+      "cmxbkqrso6ff"
      ],
-     "seg": [],
+     "seg": [
+      [],
+      [
+       "cmxbkr1i31aw",
+       "cmxbkqrso6ff"
+      ],
+      [
+       "__all"
+      ]
+     ],
      "cf": [],
      "act": [],
-     "text": "愛をCry for! くらえよ！ 魂ぶつけて！ (Ridе on!)\n아이오 Cry for! 쿠라에요! 타마시이 부츠케테! (Ride on!)\n사랑을 Cry for! 받아라! 영혼을 부딪쳐! (Ride on!)"
+     "text": "愛を|Cry for! くらえよ！ 魂ぶつけて！ |(Ridе on!)\n아이오 |Cry for! 쿠라에요! 타마시이 부츠케테! |(Ride on!)\n사랑을 |Cry for! 받아라! 영혼을 부딪쳐! |(Ride on!)"
     },
     {
      "t": 223.6,
@@ -661,7 +817,7 @@
      "seg": [],
      "cf": [],
      "act": [],
-     "text": "BIG BANG しちゃうくらいに\nBIG BANG 시챠우 쿠라이니\nBIG BANG해버릴 정도로"
+     "text": "BIG BANG しちゃうくらいに\nBIG BANG 시챠우 쿠라이니\nBIG BANG 해버릴 정도로"
     },
     {
      "t": 231.8,
